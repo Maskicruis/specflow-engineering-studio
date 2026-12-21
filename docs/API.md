@@ -16,13 +16,13 @@
 
 | 方法 | 路径 | 成功响应中的 data |
 | --- | --- | --- |
-| GET | `/api/v1/foundations` | `version`、基础 `types` 和可用标记 `available`、`example`、`newGroup` |
+| GET | `/api/v1/foundations` | `version`、基础 `types`、可用标记 `available` 和预留参数范围 `scope`、`example`、`newGroup` |
 | POST | `/api/v1/foundations/calculate` | 规范化的 `project` 与 `result`，含单座和总量、配筋、基准对比、公式及提示 |
 | POST | `/api/v1/foundations/report` | `csv` 为重新计算的 CSV 文本，页面下载时添加 UTF-8 BOM |
 
 POST 使用 `Content-Type: application/json`，请求体为 `{ project, followTop? }`。可直接把 GET 响应中的 `data.example` 用作 `project`，也可使用[含柱示例](../packages/civil-quantity-calculator/examples/spread-footing-with-column.json)。`followTop` 为 true 时按基础顶面更新已启用的柱底埋深。引擎只接收数据，不接收文件路径。请求体限制 2 MiB，最多 10 级台阶和 500 组基础钢筋。工程校验失败或类型尚未开放时返回 422，`error.field` 可用于定位问题。并发超限返回 429，引擎无法运行时返回 503。
 
-总图计算在页面本地调用 `SiteIndicators.calculate(project)`，使用[指标工程 v1](examples/site-indicators.json)。结果含 `project`、`values`、`rows` 和 `parts`。后续 PDF 与图纸适配器的候选值及复核约定见[开发接口](CIVIL_TOOLS_CN.md#开发接口)。
+总图计算在页面本地调用 `SiteIndicators.calculate(project)`，支持[总量录入 v2](examples/site-totals.json)和[单体汇总 v1](examples/site-indicators.json)。结果含 `project`、`values`、`rows` 和 `parts`。总量模式的 `parts` 为空，建筑系数按地上构筑物面积除以红线面积计算。总图指标及土建结构工程量各自的 PDF 和图纸适配器约定见[开发接口](CIVIL_TOOLS_CN.md#开发接口)。
 
 ## 检索与问答
 

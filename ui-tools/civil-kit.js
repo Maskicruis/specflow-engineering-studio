@@ -60,19 +60,31 @@ window.Civil = (() => {
       <nav>${btn('new','新建')+btn('sample','示例')+btn('open','打开')+btn('save','保存工程','secondary')+btn('export','导出 CSV','primary')}</nav>
       <input type="file" id="file" accept=".json,application/json" hidden></header>
       <section class="toolbar"><span class="doc"></span><span id="autosave"></span>
-        ${btn('undo','↶ 撤销','plain')+btn('redo','↷ 重做','plain')}<span class="status" aria-live="polite"></span></section>
-      <div class="workspace"><section class="editor"><nav class="tabs">${config.tabs.map((text,i)=>btn('tab/'+i,text,'tab')).join('')}</nav>
+        ${btn('undo','↶ 撤销','plain')+btn('redo','↷ 重做','plain')}${config.tools || ''}<span class="status" aria-live="polite"></span></section>
+      <div class="workspace"><section class="editor"><nav class="tabs"></nav>
         <div id="form"></div></section><aside><div class="side-head">${title(config.summary,'',btn('copy','复制表格','secondary'))}</div>
         <div id="summary"></div></aside></div>
       <footer><span role="status" id="notice"></span>${btn('locate','定位问题','secondary')}${btn('help','计量说明','plain')}</footer>
       <dialog id="dialog"><div class="dialog-head"><h2></h2>${btn('close','关闭')}</div><div id="modal"></div></dialog>`;
-    const key = 'specflow.civil.' + config.id + '.v1';
+    const key = 'specflow.civil.' + config.id;
+    const modeOf = p => config.modeOf?.(p) || 'v1';
+    const drafts = new Map();
+    function resume(mode) {
+      if (drafts.has(mode)) return structuredClone(drafts.get(mode));
+      try {
+        const cached = JSON.parse(localStorage.getItem(key+'.'+mode));
+        if (cached?.project && modeOf(cached.project) === mode)
+          return config.restore(cached.project, cached.followTop);
+      } catch {}
+      return null;
+    }
     const history = [], redo = [];
     let lastField, lastTime = 0, revision = 0, timer, invalid, activeTab = 0;
     let draft = config.example(), result = null, restoring = false;
     try {
-      const cached = JSON.parse(localStorage.getItem(key));
-      if (cached?.project) { draft = config.restore(cached.project, cached.followTop); restoring = true; }
+      const mode = config.modeOf && localStorage.getItem(key+'.mode') || modeOf(draft);
+      const cached = resume(mode);
+      if (cached) { draft = cached; restoring = true; }
     } catch {}
     function notice(message, error = false) {
       $('#notice').textContent = message;
@@ -111,6 +123,11 @@ window.Civil = (() => {
     }
     function drawForm(reset = false) {
       const form = $('#form'), scroll = reset ? 0 : form.scrollTop;
+      const tabs = config.tabsFor?.(draft) || config.tabs;
+      if (activeTab >= tabs.length) activeTab = 0;
+      $('.tabs').innerHTML = tabs.map((t,i)=>btn('tab/'+i,t,'tab')).join('');
+      root.querySelectorAll('[data-act^="mode/"]').forEach(el=>
+        el.setAttribute('aria-pressed',String(el.dataset.act === 'mode/'+modeOf(draft))));
       if (config.restricted?.(draft)) activeTab = 0;
       root.querySelectorAll('.tab').forEach((tab,i) => {
         tab.setAttribute('aria-pressed',String(i === activeTab));
@@ -124,6 +141,16 @@ window.Civil = (() => {
     }
     function render(message) {
       $('.doc').textContent = draft.name || '未命名工程';
+      if (config.restricted?.(draft)) {
+        $('.status').textContent = '预留类型';
+        $('.status').className = 'status reserved';
+        for (const id of ['copy','save','export']) $('[data-act="'+id+'"]').disabled = true;
+        $('#summary').innerHTML = '<div class="empty">尚无适用的计算公式。切回扩展基础可继续算量。</div>';
+        $('#autosave').textContent = '扩展基础草稿已保留';
+        $('[data-act="locate"]').hidden = true;
+        notice('预留类型仅供查看，已暂停计算、保存及导出。');
+        return;
+      }
       $('.status').textContent = invalid ? '请检查输入' : result ? '已计算' : '计算中…';
       $('.status').className = 'status ' + (invalid ? 'bad' : result ? 'ok' : '');
       for (const id of ['copy','save','export']) $('[data-act="'+id+'"]').disabled = !result;
@@ -137,18 +164,22 @@ window.Civil = (() => {
       invalid = null;
       result = answer;
       try {
-        localStorage.setItem(key, JSON.stringify({project:answer.project, followTop:draft.followTop}));
+        const mode = modeOf(answer.project);
+        localStorage.setItem(key+'.'+mode, JSON.stringify({project:answer.project, followTop:draft.followTop}));
+        if (config.modeOf) localStorage.setItem(key+'.mode',mode);
         $('#autosave').textContent = '本机草稿已更新';
       } catch { $('#autosave').textContent = '请手动保存'; }
       render();
     }
     function queue(delay = 0) {
+      if (config.modeOf) drafts.set(modeOf(draft),draft);
       clearTimeout(timer);
       const current = ++revision;
       invalid = null;
       result = null;
       $('#autosave').textContent = '尚未写入草稿';
       render();
+      if (config.restricted?.(draft)) return;
       timer = setTimeout(async () => {
         try {
           const next = await config.calculate(structuredClone(draft));
@@ -174,21 +205,29 @@ window.Civil = (() => {
     }
     async function act(action) {
       const [op,arg] = action.split('/');
+      if (op === 'mode' && config.modeOf && config.modes.includes(arg)) {
+        if (modeOf(draft) === arg) return;
+        const next = resume(arg) || config.example(arg);
+        checkpoint(); draft = next; activeTab = 0;
+        drawForm(true); queue(); return;
+      }
       if (op === 'tab') { activeTab = +arg; drawForm(true); return; }
       if (op === 'open') { $('#file').click(); return; }
       if (op === 'new' || op === 'sample') {
-        checkpoint(); draft = op === 'new' ? config.empty() : config.example();
+        checkpoint(); draft = op === 'new' ? config.empty(modeOf(draft)) : config.example(modeOf(draft));
         activeTab = 0; drawForm(true); queue(); return;
       }
       if (op === 'undo' || op === 'redo') {
         const [from,to] = op === 'undo' ? [history,redo] : [redo,history];
         if (!from.length) return;
         lastField = null;
+        const previousMode = modeOf(draft);
         to.push(draft); draft = from.pop();
+        if (modeOf(draft) !== previousMode) activeTab = 0;
         refreshHistory(); drawForm(); queue(); return;
       }
       if (op === 'locate') {
-        activeTab = config.tabFor(invalid?.field || '');
+        activeTab = config.tabFor(invalid?.field || '', draft);
         drawForm(); const input = highlight();
         input?.focus(); input?.select?.(); return;
       }

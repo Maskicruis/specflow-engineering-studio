@@ -40,6 +40,8 @@ test('foundation API accepts the native example, calculates counts and exports a
   const base=await workspace(t)+'/api/v1/foundations';
   const {data}=await (await fetch(base)).json();
   assert.equal(data.types.filter(x=>x.available).length,1);
+  assert.equal(data.types.filter(x=>!x.available && x.scope).length,9);
+  assert.equal(new Set(data.types.map(t=>t.id)).size,10);
   assert.ok(data.types.some(x=>x.id==='pile' && !x.available));
   const project=require('../packages/civil-quantity-calculator/examples/spread-footing-with-column.json');
   const send=(op,more={})=>fetch(base+'/'+op,{method:'POST',headers:{'Content-Type':'application/json'},

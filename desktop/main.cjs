@@ -26,7 +26,7 @@ if (process.env.SPECFLOW_CAPTURE_PATH) app.disableHardwareAcceleration();
 
 const BUILT_IN_TOOL_WINDOWS = Object.freeze({
   'foundation-quantities': {
-    title: '基础工程量统计 · SpecFlow', route: '/tools/foundation-quantities', width: 1340, height: 880, minWidth: 860, minHeight: 620
+    title: '土建结构工程量 · SpecFlow', route: '/tools/foundation-quantities', width: 1340, height: 880, minWidth: 860, minHeight: 620
   },
   'site-indicators': {
     title: '技术经济指标统计 · SpecFlow', route: '/tools/site-indicators', width: 1340, height: 880, minWidth: 860, minHeight: 620

@@ -4,6 +4,64 @@ const assert = require('node:assert/strict');
 const core = require('../ui-modules/site-indicators-core');
 const sources = require('../ui-modules/site-sources');
 
+test('MultiCalc 1.1.5 sample matches every displayed ratio and the 2500 yuan/m² cost check', () => {
+  const p={...core.totalsSample(),unitCost:2500};
+  const result=core.calculate(p);
+  const expected={far:'0.0312',density:'3.12',coefficient:'0.08',roadRate:'16.36',counted:'915.20',
+    excluded:'287.73',floors:'1.00',grossPerSite:'0.0410',grossPerHa:'410.1',grossPerMu:'27.3',
+    carsPerHa:'2.73',carsPerGross:'66.50',estimated:'300.73',landCost:'102.52'};
+  for (const [k,v] of Object.entries(expected)) assert.equal(result.values[k].toFixed(core.digits(k)),v,k);
+  assert.equal(result.values.coefficient,24/29333.34*100);
+  assert.equal(result.values.estimated,1202.93*2500/10000);
+  assert.equal(result.values.greenRate,undefined);
+  assert.deepEqual(core.calculate(JSON.parse(JSON.stringify(result.project))),result);
+  assert.equal(core.report(p).find(row=>row[0]==='建筑系数')[4],'0.08');
+});
+
+test('red line input is independent from gross, excluded, counted and footprint areas', () => {
+  const p={...core.totalsBlank(),site:10000,gross:5000,excluded:1400};
+  const v=core.calculate(p).values;
+  assert.equal(v.far,.5);
+  assert.equal(v.density,null);
+  assert.equal(v.coefficient,null);
+  assert.equal(v.floors,undefined);
+  assert.equal(v.estimated,undefined);
+  assert.equal(core.calculate({...p,counted:0}).values.far,.5);
+  const w=core.calculate({...p,counted:7600,footprint:1000,structures:300,green:1500,roads:500,parking:5}).values;
+  assert.equal(w.far,.76);
+  assert.equal(w.density,10);
+  assert.equal(w.coefficient,3);
+  assert.equal(w.greenRate,15);
+  assert.equal(w.floors,7.6);
+  assert.equal(w.carsPerHa,5);
+  assert.equal(w.carsPerGross,10);
+  assert.equal(core.calculate({...p,structures:0}).values.coefficient,0);
+  const detail=core.sample();
+  detail.yard=0;
+  detail.buildings[0].footprint=300;
+  assert.equal(core.calculate(detail).values.coefficient,3);
+});
+
+test('totals validate required values, units, integers and finite outputs', () => {
+  const p=core.totalsSample();
+  for (const [field,value] of [['gross',0],['site',null],['gross',''],['site',-5],['parking',4.4],
+    ['excluded',-1],['green','oops'],['unitCost',Infinity],['counted',-1],['structures',false]])
+    assert.throws(()=>core.calculate({...p,[field]:value}),e=>e.field===field);
+  assert.throws(()=>core.calculate({...p,unitCost:1e308}),/范围/);
+  assert.throws(()=>core.calculate({...p,mode:'other'}),/v1/);
+});
+
+test('drawing candidates in totals mode accept the correct units and never create building rows',async t=>{
+  const p=core.totalsSample();
+  const item={path:'unitCost',value:2500,unit:'元/m²',location:'总图表格',confidence:.88};
+  t.after(sources.register('pdf',async()=>[item]));
+  const proposal=await sources.propose(p,{name:'test.PDF'});
+  assert.equal(sources.applyReviewed(p,proposal,[0]).values.estimated,1202.93*2500/10000);
+  assert.equal(p.unitCost,null);
+  item.path='buildings.0.above';
+  await assert.rejects(sources.propose(p,{name:'test.pdf'}),/不存在/);
+});
+
 test('site balance, single-building multiplier and planning ratios use independent areas', () => {
   const p = core.sample();
   const { values:v, parts } = core.calculate(p);
@@ -14,7 +72,7 @@ test('site balance, single-building multiplier and planning ratios use independe
   assert.equal(v.counted,22600);
   assert.equal(v.density,35);
   assert.equal(v.far,1.13);
-  assert.equal(v.coefficient,44);
+  assert.equal(v.coefficient,3);
   assert.equal(v.greenRate,25);
   assert.equal(v.parking,120);
   assert.equal(v.parkingRate,120/19000*100);

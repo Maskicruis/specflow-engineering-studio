@@ -11,6 +11,9 @@
     return json.data;
   }
   const { types,example,newGroup,version } = await api();
+  const planned = types.filter(t=>!t.available);
+  const takeoff = TakeoffSources.create(types);
+  window.SpecFlowTakeoff = takeoff;
   let axis = 'X';
   const metrics = [
     ['excavation_m3','土方开挖','m³'],['backfill_m3','净回填','m³'],['c30_m3','C30 基础与柱','m³'],
@@ -72,8 +75,12 @@
     const grid=(spec,style='three')=>`<div class="grid ${style}">${spec.map(args=>f(...args)).join('')}</div>`;
     if (tab === 0) {
       const project=grid([['name','工程名称','',{text:true}],['foundation_type','基础类型','',{choices:types.map(t=>[t.id,t.label+(t.available?'':'（预留）')])}],['count','同型基础','座']]);
-      if (restricted(p)) return project+`<div class="empty" style="margin-top:24px"><h2>此类型暂未开放</h2>
-        ${hint('保留扩展基础的数据。选择此类型期间暂停计算、保存和导出。')}${btn('return','返回扩展基础','primary')}</div>`;
+      if (restricted(p)) {
+        const item = types.find(t=>t.id===p.foundation_type);
+        return project + `<div class="empty" style="margin-top:24px"><h2>${esc(item?.label)} · 预留</h2>
+          ${hint('拟支持的参数包括'+item.scope+'。')}${hint('已保留扩展基础的输入。该类型尚未接入算量公式。')}
+          ${btn('return','返回扩展基础','primary')} ${btn('directory','查看全部类型')}</div>`;
+      }
       const minimum=Math.max(1,...p.rebar_groups.map(b=>+b.step_index+1));
       return project+title('台阶尺寸','从下到上 · m',f('levels','台阶级数','',{flat:true,choices:Array.from({length:10},(_,i)=>[i+1,(i+1)+' 级'])}))+
         (minimum>1?hint('配筋引用第 '+minimum+' 级，减少到该级以下前请先调整相应钢筋组。'):'')+
@@ -231,7 +238,25 @@
       title('基础图示','',`<div class="segmented">${['X','Y','plan'].map(k=>`<button data-act="axis/${k}" aria-pressed="${axis===k}">${k==='plan'?'平面':k+' 向'}</button>`).join('')}${btn('zoom','放大','secondary')}</div>`)+
       diagram(answer)+'<p class="legend">蓝色 · C30 台阶　　绿色 · 柱　　黄色 · C20 垫层</p>';
   }
-  function act({op,arg,result,modal,change,render}) {
+  function act({op,arg,draft,result,modal,change,render}) {
+    if (op==='directory') {
+      modal('基础类型目录',title('基础工程',`${types.length-planned.length} 项可计算 · ${planned.length} 项预留`)
+        +'<div class="type-directory">'+types.map(t=>`<button data-act="type/${esc(t.id)}" aria-pressed="${t.id===draft.foundation_type}">
+          <b>${esc(t.label)}</b><span class="${t.available?'ok':''}">${t.available?'可计算':'预留'}</span>
+          <small>${esc(t.scope||'台阶、柱、配筋、垫层与基坑土方')}</small></button>`).join('')+'</div>'
+        +hint('点击预留项可查看范围。切换类型会保留当前扩展基础的输入。'));
+    }
+    if (op==='type' && types.some(t=>t.id===arg)) {
+      $('#dialog').close();
+      change(p=>{p.foundation_type=arg;},0);
+      $('#form').scrollTop=0;
+    }
+    if (op==='drawing') {
+      modal('总图工程量估算 · 预留',hint('计划从 PDF、DWG 或 DXF 提取带页码或图层定位的对象，按专业复核后再补充尺寸、材料和配筋。')
+        +table(['分项','拟提取对象','进度'],TakeoffSources.disciplines.map(d=>[d.label,d.scope,'预留']))
+        +title('复核流程')+hint('图纸定位 → 核实对象和数量 → 指定基础类型与工程参数 → 按专业汇总')
+        +hint('当前未接入图纸识别。不会读取或上传文件，也不会按建筑面积推算混凝土或钢筋。'));
+    }
     if (op==='return') change(p=>{p.foundation_type='spread_footing';},0);
     if (op==='capture' && result) change(p=>{p.benchmarks=Object.fromEntries(keys.map(([k])=>[k,result.result.totals[k]]));});
     if (op==='clear') change(p=>{p.benchmarks={};});
@@ -250,7 +275,8 @@
     if (op==='zoom' && result) modal(axis==='plan'?'基础平面图':'基础剖面 · '+axis+' 向',diagram(result));
   }
   start({
-    id:'foundation-quantities', title:'基础工程量统计', discipline:'土建结构', summary:'工程量汇总', help, delay:200,
+    id:'foundation-quantities', title:'土建结构工程量', discipline:'基础工程量统计', summary:'工程量汇总', help, delay:200,
+    tools:btn('directory',`基础类型目录 · ${planned.length} 项预留`,'secondary')+btn('drawing','总图估算 · 预留','secondary'),
     tabs:['基础尺寸','柱与柱筋','基础配筋','明细','基准对比'], example:()=>restore(example),
     empty:()=>restore({...example,name:'未命名工程'}), restore, restricted, form, edited, decorate, summaryHtml, act,
     calculate:prepare, load:p=>api('calculate',p), report:async answer=>(await api('report',answer.project)).csv,

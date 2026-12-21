@@ -53,11 +53,11 @@ class DesignToolRegistry {
   list() {
     return {
       items: [this.publicTool(this.tools[CALCULATOR_ID]), {
-        id: 'foundation-quantities', name: '基础工程量统计', description: '扩展基础、柱与钢筋算量，核对开挖回填、混凝土和基准差值',
+        id: 'foundation-quantities', name: '土建结构工程量', description: '基础工程量统计，含扩展基础、柱与钢筋。另有 9 类基础及总图估算预留入口',
         category: 'structure', discipline: '土建结构', icon: '▤', launchMode: 'window', route: '/tools/foundation-quantities',
         hotkey: 'Ctrl+Alt+F', kind: 'built-in', available: true
       }, {
-        id: 'site-indicators', name: '技术经济指标统计', description: '总图用地平衡、容积率、建筑密度、绿地率、停车与投资强度',
+        id: 'site-indicators', name: '技术经济指标统计', description: '总图经济指标，按总量或单体计算容积率、建筑密度、建筑系数、停车与投资',
         category: 'site', discipline: '总图与道路', icon: '%', launchMode: 'window', route: '/tools/site-indicators',
         hotkey: 'Ctrl+Alt+E', kind: 'built-in', available: true
       }, {

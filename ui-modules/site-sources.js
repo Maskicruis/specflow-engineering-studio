@@ -16,9 +16,10 @@
   }
 
   function fieldInfo(project, path) {
-    if (Object.hasOwn(core.labels, path)) return { target: project, key: path };
+    const totals = core.isTotals(project);
+    if (Object.hasOwn(totals ? core.totalsLabels : core.labels, path)) return { target: project, key: path };
     const match = /^buildings\.(0|[1-9]\d*)\.(count|above|below|footprint|counted)$/.exec(path);
-    if (!match || !project.buildings[Number(match[1])]) throw new Error('字段或单体行不存在。');
+    if (totals || !match || !project.buildings[Number(match[1])]) throw new Error('字段或单体行不存在。');
     return { target: project.buildings[Number(match[1])], key: match[2] };
   }
 

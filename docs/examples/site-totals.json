@@ -1,0 +1,16 @@
+{
+  "kind": "specflow.site-indicators",
+  "version": 2,
+  "mode": "totals",
+  "name": "示例 · 总图指标复核",
+  "site": 29333.34,
+  "gross": 1202.93,
+  "counted": 915.2,
+  "excluded": 287.73,
+  "footprint": 915.2,
+  "structures": 24,
+  "roads": 4800,
+  "green": null,
+  "parking": 8,
+  "unitCost": null
+}

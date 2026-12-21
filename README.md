@@ -4,7 +4,7 @@
 
 [![Latest Release](https://img.shields.io/github/v/release/Maskicruis/specflow-engineering-studio?label=Release)](https://github.com/Maskicruis/specflow-engineering-studio/releases/latest)
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-3276d2)](https://github.com/Maskicruis/specflow-engineering-studio/releases/latest)
-[![Tests](https://img.shields.io/badge/tests-128%20passed-38b27a)](#开发与验证)
+[![Tests](https://img.shields.io/badge/tests-134%20passed-38b27a)](#开发与验证)
 
 > 独立工程版使用单独的产品名、应用标识、数据目录和 Release，不会覆盖早期知识库项目。
 
@@ -12,8 +12,8 @@
 
 ## 主要能力
 
-- **土建结构 · 基础工程量统计**。用 `Ctrl+Alt+F` 打开矩形台阶式扩展基础，设置 1～10 级台阶、柱、垫层和配筋。可核算土方、C30、C20、钢筋体积与重量，核对平剖面、钢筋分组和基准差值。其余六种基础已预留入口。独立版和工作台共用[工程量统计子项目](packages/civil-quantity-calculator)。
-- **总图与道路 · 技术经济指标统计**。用 `Ctrl+Alt+E` 录入用地、单体、停车和投资，或粘贴 Excel 单体表。实时核对用地平衡、容积率、建筑密度、绿地率、建筑系数及投资强度。可保存工程、导出 CSV。详见[操作与口径](docs/CIVIL_TOOLS_CN.md)及[示例工程](docs/examples/site-indicators.json)。
+- **土建结构工程量**。用 `Ctrl+Alt+F` 打开矩形台阶式扩展基础，设置 1～10 级台阶、柱、垫层和配筋。可核算土方、C30、C20、钢筋体积与重量，核对平剖面、钢筋分组和基准差值。基础类型目录另有九类预留项，总图估算预留了按专业复核图纸对象的接口。独立版和工作台共用[工程量统计子项目](packages/civil-quantity-calculator)。
+- **总图与道路 · 技术经济指标统计**。用 `Ctrl+Alt+E` 按多功能计算器 1.1.5 的口径直接录入红线面积、总建筑面积等数据，也可切换至单体汇总，粘贴 Excel 表格。建筑系数仅按地上构筑物面积除以红线面积计算。实时核对用地平衡、容积率、建筑密度、绿地率、建筑系数及投资强度。可保存工程、导出 CSV。详见[操作与口径](docs/CIVIL_TOOLS_CN.md)及[示例工程](docs/examples/site-totals.json)。
 
 - **工程助手 / 设计助手**：设置项目名称和保存位置后，自动建立 `00工作区间`、`01初步设计`、`02施工图设计`、`03提资资料`、`04收资资料`、`05规程规范`；目录模板可在设置中增删并同步到现有项目。
 - **全过程资料完整性清单**：按项目依据、基础资料、收资与接口、初步设计、施工图准备分阶段跟踪；每项支持“待收集 / 已具备 / 不适用”、备注和完成率，内置洪水位、技术经济指标等关键提醒，也可追加自定义项目。
@@ -42,9 +42,9 @@
 - **客户端更新**：在“设置 → 软件更新”检查、下载并安装 GitHub Release；安装包必须通过 SHA-256 校验。
 - **分类设置中心**：解析、独立模型、Harness 连接和软件更新分为四个独立页面。
 
-![总图技术经济指标和用地平衡](docs/assets/site-indicators-v0.12.0.png)
+![总图技术经济指标](docs/assets/totals-v0.13.0.png)
 
-![基础与立柱工程量](docs/assets/foundation-quantities-v0.12.0.png)
+![土建结构基础类型目录](docs/assets/directory-v0.13.0.png)
 
 ![文档数据库](docs/assets/document-database-v0.3.png)
 
@@ -141,4 +141,4 @@ npm run build:desktop
 
 道路流向动画采用独立实现，并参考了 MIT 许可项目 [tt-a1i/archify](https://github.com/tt-a1i/archify) 的方向感知 trace-motion 设计思路；启用系统“减少动态效果”后会自动停用动画。
 
-更多文档见[安装说明](docs/INSTALL_CN.md) · [API 契约](docs/API.md) · [基础和总图工具](docs/CIVIL_TOOLS_CN.md) · [Word 标准化](docs/WORD_FORMAT_CN.md) · [更新机制](docs/UPDATES_CN.md) · [v0.12.0 更新说明](docs/RELEASE_NOTES_0.12.0_CN.md)
+更多文档见[安装说明](docs/INSTALL_CN.md) · [API 契约](docs/API.md) · [基础和总图工具](docs/CIVIL_TOOLS_CN.md) · [Word 标准化](docs/WORD_FORMAT_CN.md) · [更新机制](docs/UPDATES_CN.md) · [v0.13.0 更新说明](docs/RELEASE_NOTES_0.13.0_CN.md)

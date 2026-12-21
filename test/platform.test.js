@@ -43,6 +43,12 @@ test('能力清单：暴露 schema 与联动接口', () => {
   assert.ok(caps.features.includes('citation-jump-highlight'));
   assert.ok(caps.features.includes('general-llm-fallback'));
   assert.ok(caps.features.includes('inline-citation-links'));
+  for (const tool of ['foundation-quantities', 'site-indicators']) {
+    assert.ok(caps.features.includes(tool));
+    assert.ok(caps.endpoints.some(e => e.path === '/tools/' + tool));
+  }
+  assert.deepEqual(caps.endpoints.filter(e => e.path.startsWith('/api/v1/foundations')).map(e => e.path),
+    ['/api/v1/foundations', '/api/v1/foundations/calculate', '/api/v1/foundations/report']);
 });
 
 test('结构化条目导出：卡片带条文号与定位坐标', () => {

@@ -602,7 +602,8 @@ class KnowledgeBaseService {
         'document-groups', 'group-scoped-retrieval', 'general-llm-fallback', 'item-export',
         'semantic-query-expansion', 'ambiguity-clarification',
         'engineering-project-workspace', 'project-folder-templates', 'design-completeness-checklist',
-        'scheduled-specification-monitoring', 'specification-link-change-detection'
+        'scheduled-specification-monitoring', 'specification-link-change-detection',
+        'foundation-quantities', 'site-indicators'
       ],
       retrieval: { default: 'bm25', hybrid: embeddings.isConfigured(this.settings.llm) ? 'available' : 'requires embeddingModel' },
       images: { ...IMAGE_LIMITS, formats: ['image/png', 'image/jpeg', 'image/gif', 'image/webp'], visionModel: visionModel(this.settings.llm) },
@@ -617,6 +618,11 @@ class KnowledgeBaseService {
       },
       endpoints: [
         { method: 'GET', path: '/api/v1/capabilities', desc: '能力与 schema 清单（供外部系统发现）' },
+        { method: 'GET', path: '/tools/foundation-quantities', desc: '基础工程量统计工具' },
+        { method: 'GET', path: '/api/v1/foundations', desc: '基础类型、可用状态和示例工程' },
+        { method: 'POST', path: '/api/v1/foundations/calculate', desc: '复算基础工程量及基准差值' },
+        { method: 'POST', path: '/api/v1/foundations/report', desc: '生成基础工程量 CSV 文本' },
+        { method: 'GET', path: '/tools/site-indicators', desc: '总图技术经济指标统计工具（页面本地计算）' },
         { method: 'GET', path: '/api/v1/search?q=&topK=&doc=&group=', desc: '语义查询规划 + 本地检索（可按文档或分组限定）' },
         { method: 'POST', path: '/api/v1/ask', desc: '问答（结构化引用）' },
         { method: 'POST', path: '/api/v1/ask/stream', desc: '问答（SSE 流式）' },

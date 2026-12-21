@@ -4,13 +4,16 @@
 
 [![Latest Release](https://img.shields.io/github/v/release/Maskicruis/specflow-engineering-studio?label=Release)](https://github.com/Maskicruis/specflow-engineering-studio/releases/latest)
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-3276d2)](https://github.com/Maskicruis/specflow-engineering-studio/releases/latest)
-[![Tests](https://img.shields.io/badge/tests-119%20passed-38b27a)](#开发与验证)
+[![Tests](https://img.shields.io/badge/tests-128%20passed-38b27a)](#开发与验证)
 
 > 独立工程版使用单独的产品名、应用标识、数据目录和 Release，不会覆盖早期知识库项目。
 
 ![工程助手](docs/assets/engineering-assistant-v0.4.png)
 
 ## 主要能力
+
+- **土建结构 · 基础工程量统计**。用 `Ctrl+Alt+F` 打开矩形台阶式扩展基础，设置 1～10 级台阶、柱、垫层和配筋。可核算土方、C30、C20、钢筋体积与重量，核对平剖面、钢筋分组和基准差值。其余六种基础已预留入口。独立版和工作台共用[工程量统计子项目](packages/civil-quantity-calculator)。
+- **总图与道路 · 技术经济指标统计**。用 `Ctrl+Alt+E` 录入用地、单体、停车和投资，或粘贴 Excel 单体表。实时核对用地平衡、容积率、建筑密度、绿地率、建筑系数及投资强度。可保存工程、导出 CSV。详见[操作与口径](docs/CIVIL_TOOLS_CN.md)及[示例工程](docs/examples/site-indicators.json)。
 
 - **工程助手 / 设计助手**：设置项目名称和保存位置后，自动建立 `00工作区间`、`01初步设计`、`02施工图设计`、`03提资资料`、`04收资资料`、`05规程规范`；目录模板可在设置中增删并同步到现有项目。
 - **全过程资料完整性清单**：按项目依据、基础资料、收资与接口、初步设计、施工图准备分阶段跟踪；每项支持“待收集 / 已具备 / 不适用”、备注和完成率，内置洪水位、技术经济指标等关键提醒，也可追加自定义项目。
@@ -39,6 +42,10 @@
 - **客户端更新**：在“设置 → 软件更新”检查、下载并安装 GitHub Release；安装包必须通过 SHA-256 校验。
 - **分类设置中心**：解析、独立模型、Harness 连接和软件更新分为四个独立页面。
 
+![总图技术经济指标和用地平衡](docs/assets/site-indicators-v0.12.0.png)
+
+![基础与立柱工程量](docs/assets/foundation-quantities-v0.12.0.png)
+
 ![文档数据库](docs/assets/document-database-v0.3.png)
 
 ![软件更新设置](docs/assets/software-update-v0.3.png)
@@ -55,7 +62,7 @@
 - 免安装：`SpecFlow-Engineering-Studio-Portable-<版本>-x64.exe`，直接运行；
 - 完整性校验：`SHA256SUMS.txt`。
 
-安装包包含独立运行所需的 Node.js 运行时，但**不再内置或启动 DeepSeek Harness，也不内置 MinerU 模型和运行环境**。首次使用请在右上角“设置”中配置模型，并选择已经安装的 `mineru.exe`。详见 [安装说明](docs/INSTALL_CN.md)。
+安装版和便携版均包含 Node.js 运行时和基础计算引擎。基础和总图工具可以离线使用，无需另装 Python、配置模型或安装 MinerU。需要文档解析及模型问答时，再到右上角“设置”选择本机的 `mineru.exe` 并配置模型。安装包不包含 DeepSeek Harness 或 MinerU。详见[安装说明](docs/INSTALL_CN.md)。
 
 ## 使用流程
 
@@ -118,9 +125,14 @@ PATCH /api/v1/settings
 
 ## 开发与验证
 
+源码开发使用 Node.js 20+。基础工具和集成测试需要 Python 3.10+，Windows 桌面打包还需要 PyInstaller。普通克隆已包含基础子项目。
+
 ```powershell
-npm install
+npm ci
+python -m pip install -r packages/civil-quantity-calculator/requirements-build.txt
+npm run check
 npm test
+npm run qa:civil
 npm run desktop
 npm run build:desktop
 ```
@@ -129,4 +141,4 @@ npm run build:desktop
 
 道路流向动画采用独立实现，并参考了 MIT 许可项目 [tt-a1i/archify](https://github.com/tt-a1i/archify) 的方向感知 trace-motion 设计思路；启用系统“减少动态效果”后会自动停用动画。
 
-更多文档：[安装说明](docs/INSTALL_CN.md) · [API 契约](docs/API.md) · [Word 标准化](docs/WORD_FORMAT_CN.md) · [更新机制](docs/UPDATES_CN.md) · [v0.11.1 更新说明](docs/RELEASE_NOTES_0.11.1_CN.md)
+更多文档见[安装说明](docs/INSTALL_CN.md) · [API 契约](docs/API.md) · [基础和总图工具](docs/CIVIL_TOOLS_CN.md) · [Word 标准化](docs/WORD_FORMAT_CN.md) · [更新机制](docs/UPDATES_CN.md) · [v0.12.0 更新说明](docs/RELEASE_NOTES_0.12.0_CN.md)

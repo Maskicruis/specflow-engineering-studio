@@ -8,6 +8,7 @@ const { KnowledgeBaseService } = require('./service');
 const { toLegacyItems } = require('./transform');
 const { IMAGE_LIMITS } = require('./chat-images');
 const { MAX_WORD_BYTES } = require('./word-format');
+const { requestFoundation } = require('./foundation-engine');
 
 let sea = null;
 let runningAsSea = false;
@@ -105,7 +106,8 @@ function failure(response, error) {
   sendJson(response, status, {
     ok: false,
     apiVersion: API_VERSION,
-    error: { code: error.code || (status === 404 ? 'NOT_FOUND' : 'BAD_REQUEST'), message: String(error.message || error) }
+    error: { code: error.code || (status === 404 ? 'NOT_FOUND' : 'BAD_REQUEST'), message: String(error.message || error),
+      ...(error.code === 'INVALID_FOUNDATION' && error.field ? { field: error.field } : {}) }
   });
 }
 
@@ -195,6 +197,19 @@ function createHttpServer({ service = new KnowledgeBaseService() } = {}) {
     }
     try {
       if (pathname === '/') return sendStaticAsset(request, response, 'ui.html', uiFile, 'text/html; charset=utf-8');
+      const civilPage = pathname.match(/^\/tools\/(foundation-quantities|site-indicators)$/);
+      if (civilPage) {
+        const file = 'ui-tools/' + civilPage[1] + '.html';
+        return sendStaticAsset(request, response, file, path.join(ROOT, file), MIMES['.html']);
+      }
+      if (pathname === '/api/v1/foundations' && request.method === 'GET') {
+        return success(response, await requestFoundation('catalog'));
+      }
+      const foundationOp = pathname.match(/^\/api\/v1\/foundations\/(calculate|report)$/);
+      if (foundationOp && request.method === 'POST') {
+        if (!/^application\/json(?:\s*;|$)/i.test(request.headers['content-type'] || '')) throw new HttpError(415, '需要 JSON 工程数据');
+        return success(response, await requestFoundation(foundationOp[1], await readJsonBody(request)));
+      }
       if (pathname === '/tools/road-slope') return sendStaticAsset(request, response, 'ui-tools/road-slope.html', roadSlopeToolFile, 'text/html; charset=utf-8');
       if (pathname === '/tools/word-format') return sendStaticAsset(request, response, 'ui-tools/word-format.html', path.join(ROOT, 'ui-tools', 'word-format.html'), 'text/html; charset=utf-8');
       if (pathname === '/brand/specflow-mark.svg') {
@@ -209,12 +224,13 @@ function createHttpServer({ service = new KnowledgeBaseService() } = {}) {
       }
       if (pathname.startsWith('/app/')) {
         const filename = path.basename(pathname);
-        if (!['workspace.js', 'workspace.css', 'brand-theme.css', 'chat-images.js', 'chat-images.css', 'chat-view.js', 'chat-view.css', 'stream-client.js', 'road-slope-core.js'].includes(filename)) throw new HttpError(404, '界面模块不存在', 'NOT_FOUND');
+        if (!['workspace.js', 'workspace.css', 'brand-theme.css', 'chat-images.js', 'chat-images.css', 'chat-view.js', 'chat-view.css', 'stream-client.js', 'road-slope-core.js', 'site-indicators-core.js', 'site-sources.js'].includes(filename)) throw new HttpError(404, '界面模块不存在', 'NOT_FOUND');
         return sendStaticAsset(request, response, 'ui-modules/' + filename, path.join(ROOT, 'ui-modules', filename), MIMES[path.extname(filename).toLowerCase()] || 'application/octet-stream');
       }
       if (pathname.startsWith('/tool-assets/')) {
         const filename = path.basename(pathname);
-        if (!['road-slope-window.js', 'road-slope-window.css', 'word-format-window.js', 'word-format-window.css', 'word-format-guide.js'].includes(filename)) throw new HttpError(404, '工具界面资源不存在', 'NOT_FOUND');
+        if (!['road-slope-window.js', 'road-slope-window.css', 'word-format-window.js', 'word-format-window.css', 'word-format-guide.js',
+          'civil-kit.js', 'civil.css', 'foundation-quantities.js', 'site-indicators.js'].includes(filename)) throw new HttpError(404, '工具界面资源不存在', 'NOT_FOUND');
         return sendStaticAsset(request, response, 'ui-tools/' + filename, path.join(ROOT, 'ui-tools', filename), MIMES[path.extname(filename).toLowerCase()] || 'application/octet-stream');
       }
 

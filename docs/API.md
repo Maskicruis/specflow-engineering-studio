@@ -10,6 +10,20 @@
 | GET | `/api/v1/capabilities` | 能力、检索模式、schema 与接口清单 |
 | GET | `/api/v1/health` | 服务/索引/LLM/向量/会话状态 |
 
+## 基础工程量与总图指标
+
+工作台页面 `/tools/foundation-quantities` 和 `/tools/site-indicators` 返回 HTML。接口清单由 `GET /api/v1/capabilities` 提供。
+
+| 方法 | 路径 | 成功响应中的 data |
+| --- | --- | --- |
+| GET | `/api/v1/foundations` | `version`、基础 `types` 和可用标记 `available`、`example`、`newGroup` |
+| POST | `/api/v1/foundations/calculate` | 规范化的 `project` 与 `result`，含单座和总量、配筋、基准对比、公式及提示 |
+| POST | `/api/v1/foundations/report` | `csv` 为重新计算的 CSV 文本，页面下载时添加 UTF-8 BOM |
+
+POST 使用 `Content-Type: application/json`，请求体为 `{ project, followTop? }`。可直接把 GET 响应中的 `data.example` 用作 `project`，也可使用[含柱示例](../packages/civil-quantity-calculator/examples/spread-footing-with-column.json)。`followTop` 为 true 时按基础顶面更新已启用的柱底埋深。引擎只接收数据，不接收文件路径。请求体限制 2 MiB，最多 10 级台阶和 500 组基础钢筋。工程校验失败或类型尚未开放时返回 422，`error.field` 可用于定位问题。并发超限返回 429，引擎无法运行时返回 503。
+
+总图计算在页面本地调用 `SiteIndicators.calculate(project)`，使用[指标工程 v1](examples/site-indicators.json)。结果含 `project`、`values`、`rows` 和 `parts`。后续 PDF 与图纸适配器的候选值及复核约定见[开发接口](CIVIL_TOOLS_CN.md#开发接口)。
+
 ## 检索与问答
 
 | 方法 | 路径 | 说明 |

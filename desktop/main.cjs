@@ -25,6 +25,12 @@ app.commandLine.appendSwitch('force-color-profile', 'srgb');
 if (process.env.SPECFLOW_CAPTURE_PATH) app.disableHardwareAcceleration();
 
 const BUILT_IN_TOOL_WINDOWS = Object.freeze({
+  'foundation-quantities': {
+    title: '基础工程量统计 · SpecFlow', route: '/tools/foundation-quantities', width: 1340, height: 880, minWidth: 860, minHeight: 620
+  },
+  'site-indicators': {
+    title: '技术经济指标统计 · SpecFlow', route: '/tools/site-indicators', width: 1340, height: 880, minWidth: 860, minHeight: 620
+  },
   'word-format': {
     title: 'Word 格式标准化 · SpecFlow', route: '/tools/word-format', width: 1180, height: 820, minWidth: 860, minHeight: 620
   },
@@ -85,7 +91,8 @@ async function startBackend() {
   backend = createHttpServer();
   if (firstRun) {
     backend.service.updateSettings({
-      library: path.join(app.getPath('documents'), 'SpecFlow Engineering Studio', '文档数据库')
+      library: captureDataDir ? path.join(dataDir, '文档数据库')
+        : path.join(app.getPath('documents'), 'SpecFlow Engineering Studio', '文档数据库')
     });
   }
 
@@ -140,7 +147,7 @@ function openCitationInMain(payload = {}) {
 
 function openBuiltInToolWindow(toolId) {
   const id = String(toolId || '');
-  const definition = BUILT_IN_TOOL_WINDOWS[id];
+  const definition = Object.hasOwn(BUILT_IN_TOOL_WINDOWS, id) && BUILT_IN_TOOL_WINDOWS[id];
   if (!definition) throw new Error('内置设计工具不存在');
   const current = toolWindows.get(id);
   if (current && !current.isDestroyed()) {
@@ -274,6 +281,7 @@ function createMainWindow(url) {
     title: 'SpecFlow Engineering Studio',
     icon: path.join(__dirname, '..', 'build', 'app.ico'),
     webPreferences: {
+      backgroundThrottling: !capturePath,
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
@@ -290,6 +298,15 @@ function createMainWindow(url) {
     mainWindow.webContents.once('did-finish-load', () => {
       setTimeout(async () => {
         try {
+          if (captureTool === 'foundation-quantities' || captureTool === 'site-indicators') {
+            // The foundation catalog and the first calculation run asynchronously.
+            await mainWindow.webContents.executeJavaScript(`(async () => {
+              const deadline = Date.now() + 15000;
+              while (Date.now() < deadline && !document.querySelector('.status.ok, .status.bad')) {
+                await new Promise(resolve => setTimeout(resolve, 80));
+              }
+            })()`);
+          }
           await mainWindow.webContents.executeJavaScript(`(()=>{const theme=${JSON.stringify(captureTheme)};document.documentElement.setAttribute('data-theme',theme);localStorage.setItem('kb-theme',theme)})()`);
           await new Promise(resolve => setTimeout(resolve, 120));
           if (capturePage && !captureTool) {
@@ -307,6 +324,12 @@ function createMainWindow(url) {
           if (captureCitation && captureCitation.docId) {
             await mainWindow.webContents.executeJavaScript(`openCitation(${JSON.stringify(captureCitation.docId)},${Number(captureCitation.page) || 1},${JSON.stringify(captureCitation.ref || '')},${JSON.stringify(captureCitation.bbox || '')},${JSON.stringify(captureCitation.bboxNormalized || '')},${JSON.stringify(captureCitation.itemId || '')})`);
             await new Promise(resolve => setTimeout(resolve, 1200));
+          }
+          if (captureTool === 'foundation-quantities' || captureTool === 'site-indicators') {
+            // Refresh the hidden window's backing frame after async rendering.
+            mainWindow.webContents.invalidate();
+            await mainWindow.webContents.capturePage();
+            await new Promise(resolve => setTimeout(resolve, 260));
           }
           const image = await mainWindow.webContents.capturePage();
           fs.writeFileSync(path.resolve(capturePath), image.toPNG());

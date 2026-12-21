@@ -53,6 +53,14 @@ class DesignToolRegistry {
   list() {
     return {
       items: [this.publicTool(this.tools[CALCULATOR_ID]), {
+        id: 'foundation-quantities', name: '基础工程量统计', description: '扩展基础、柱与钢筋算量，核对开挖回填、混凝土和基准差值',
+        category: 'structure', discipline: '土建结构', icon: '▤', launchMode: 'window', route: '/tools/foundation-quantities',
+        hotkey: 'Ctrl+Alt+F', kind: 'built-in', available: true
+      }, {
+        id: 'site-indicators', name: '技术经济指标统计', description: '总图用地平衡、容积率、建筑密度、绿地率、停车与投资强度',
+        category: 'site', discipline: '总图与道路', icon: '%', launchMode: 'window', route: '/tools/site-indicators',
+        hotkey: 'Ctrl+Alt+E', kind: 'built-in', available: true
+      }, {
         id: 'road-slope', name: '道路排水坡度设计', description: '根据实际距离、坡向和控制标高计算逐节点排水网络', category: 'site', discipline: '总图与道路', icon: '↘', launchMode: 'window', route: '/tools/road-slope', hotkey: 'Ctrl+Alt+R', kind: 'built-in', available: true
       }, {
         id: 'word-format', name: 'Word 格式标准化', description: '随附 V35.1 VBA 统一格式，可选 LLM 结构审查并在确认后生成独立副本', category: 'document', discipline: '工程文档', icon: 'W', launchMode: 'window', route: '/tools/word-format', hotkey: 'Ctrl+Alt+W', kind: 'built-in', available: true

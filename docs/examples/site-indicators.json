@@ -1,0 +1,33 @@
+{
+  "kind": "specflow.site-indicators",
+  "version": 1,
+  "name": "示例 · 智造产业园",
+  "site": 20000,
+  "green": 5000,
+  "roads": 5400,
+  "structures": 600,
+  "yard": 1200,
+  "other": 800,
+  "greenCredit": null,
+  "surfaceParking": 68,
+  "garageParking": 52,
+  "investment": 9600,
+  "buildings": [
+    {
+      "name": "生产车间",
+      "count": 2,
+      "footprint": 2700,
+      "above": 5400,
+      "below": 0,
+      "counted": 8100
+    },
+    {
+      "name": "综合楼",
+      "count": 1,
+      "footprint": 1600,
+      "above": 6400,
+      "below": 1800,
+      "counted": null
+    }
+  ]
+}

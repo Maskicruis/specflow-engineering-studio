@@ -137,6 +137,14 @@ class Forms:
             ttk.Label(cell, text=label, style="Sub.TLabel").pack(anchor="w", pady=(0, 3))
             self._entry(cell, prefix+key, context+label, *extra).pack(fill="x")
 
+    def _toggle_catalog(self):
+        if self.catalog_items.winfo_manager():
+            self.catalog_items.pack_forget()
+        else:
+            self.catalog_items.pack(fill="x", pady=(6, 0))
+        marker = "▴" if self.catalog_items.winfo_manager() else "▾"
+        self.catalog_btn.configure(text=self.catalog_btn.cget("text")[:-1] + marker)
+
     def show_type(self):
         active = self.data["foundation_type"] in available_calculators()
         for page in self.app.pages[1:5]:
@@ -146,17 +154,34 @@ class Forms:
             self.spread.pack(fill="x")
         else:
             self.spread.pack_forget()
+            item = self._catalog[self.data["foundation_type"]]
+            self.reserved_label.configure(text=f"{item['label']} · 预留     {item['scope']}")
             self.reserved.pack(fill="x", pady=20)
         return active
 
     def _parameters(self, parent):
+        self._catalog = {t["id"]: t for t in foundation_types()}
         self._type_labels = {t["id"]: t["label"] + ("" if t["available"] else "（预留）")
-                             for t in foundation_types()}
+                             for t in self._catalog.values()}
         self._types = {v: k for k, v in self._type_labels.items()}
         self._grid(parent, [("name", "工程名称"), ("foundation_type", "基础类型", list(self._types)),
                             ("count", "同型基础数量 / 座")], weights=(34, 39, 27))
+        panel = ttk.Frame(parent)
+        panel.pack(fill="x")
+        self.catalog_items = ttk.Frame(panel)
+        self.catalog_items.columnconfigure((0, 1), weight=1, uniform="type")
+        reserved = sum(not t["available"] for t in self._catalog.values())
+        self.catalog_btn = ttk.Button(panel, style="Small.TButton", command=self._toggle_catalog,
+                                      text=f"基础类型目录   ·   {len(self._catalog)-reserved} 项可算   /   {reserved} 项预留    ▾")
+        self.catalog_btn.pack(anchor="w")
+        for i, label in enumerate(self._type_labels.values()):
+            ttk.Radiobutton(self.catalog_items, text=label, value=label, style="View.TRadiobutton",
+                            variable=self.variables["foundation_type"]).grid(row=i//2, column=i%2, sticky="ew")
+        ttk.Label(self.catalog_items, text="总图工程量估算（预留）  ·  后续接入图纸识别和分专业复核",
+                  style="Sub.TLabel").grid(row=(len(self._catalog)+1)//2, columnspan=2, sticky="w", pady=6)
         self.reserved = ttk.Frame(parent)
-        heading(self.reserved, "此基础类型暂未开放")
+        self.reserved_label = ttk.Label(self.reserved, style="Head.TLabel", wraplength=445)
+        self.reserved_label.pack(anchor="w")
         note(self.reserved, "已保留当前扩展基础的输入。该类型的尺寸、计算公式与配筋规则将在后续版本单独接入。")
         ttk.Button(self.reserved, text="返回扩展基础", style="Primary.TButton",
                    command=lambda: self.variables["foundation_type"].set(self._type_labels["spread_footing"])).pack(anchor="w")

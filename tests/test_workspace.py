@@ -184,6 +184,23 @@ class WorkspaceTests(unittest.TestCase):
         old.set("99")
         self.assertEqual(self.app.history.data["count"], "1")
 
+    def test_type_directory_switches_drafts_and_never_estimates_reserved_types(self):
+        forms = self.app.forms
+        forms.catalog_btn.invoke()
+        self.assertEqual(forms.catalog_items.winfo_manager(), "pack")
+        buttons = [b for b in forms.catalog_items.winfo_children() if b.winfo_class() == "TRadiobutton"]
+        self.assertEqual(len(buttons), 10)
+        for button in buttons[1:]:
+            button.invoke()
+            self.app.check()
+            self.assertIsNone(self.app._result)
+            self.assertIn(button.cget("text").split("（")[0], forms.reserved_label.cget("text"))
+        buttons[0].invoke()
+        self.app.check()
+        self.assertAlmostEqual(self.app._result.totals["c30_m3"], 6.588)
+        forms.catalog_btn.invoke()
+        self.assertEqual(forms.catalog_items.winfo_manager(), "")
+
     def test_reserved_type_hides_results_without_dropping_the_draft(self):
         self.edit("count", "4")
         self.edit("foundation_type", "筏板基础（预留）")

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "name": "含地上、地下连续立柱的扩展基础示例",
+  "foundation_type": "spread_footing",
+  "count": 1,
+  "steps": [
+    {
+      "length_m": 3.0,
+      "width_m": 3.0,
+      "height_m": 0.4
+    },
+    {
+      "length_m": 2.4,
+      "width_m": 2.4,
+      "height_m": 0.35
+    },
+    {
+      "length_m": 1.8,
+      "width_m": 1.8,
+      "height_m": 0.3
+    }
+  ],
+  "bedding_extension_m": 0.1,
+  "bedding_height_m": 0.1,
+  "excavation_depth_m": 1.8,
+  "working_space_m": 0.3,
+  "slope_ratio": 0.33,
+  "other_buried_volume_m3": 0.0,
+  "cover_mm": 40.0,
+  "steel_density_kg_m3": 7850.0,
+  "rebar_groups": [
+    {
+      "step_index": 0,
+      "direction": "X",
+      "radius_mm": 6.0,
+      "spacing_mm": 150.0,
+      "mats": 1,
+      "grade": "HRB400",
+      "extra_length_m": 0.0,
+      "name": "底板 X 向"
+    },
+    {
+      "step_index": 0,
+      "direction": "Y",
+      "radius_mm": 6.0,
+      "spacing_mm": 150.0,
+      "mats": 1,
+      "grade": "HRB400",
+      "extra_length_m": 0.0,
+      "name": "底板 Y 向"
+    }
+  ],
+  "benchmarks": {},
+  "column": {
+    "enabled": true,
+    "length_m": 0.6,
+    "width_m": 0.6,
+    "height_m": 2.65,
+    "bottom_depth_m": 0.65,
+    "rebar_enabled": true,
+    "cover_mm": 40.0,
+    "longitudinal_radius_mm": 8.0,
+    "longitudinal_spacing_mm": 200.0,
+    "longitudinal_count": 0,
+    "longitudinal_extra_length_m": 0.0,
+    "tie_radius_mm": 4.0,
+    "tie_spacing_mm": 150.0,
+    "tie_extra_length_m": 0.0,
+    "longitudinal_grade": "HRB400",
+    "tie_grade": "HPB300"
+  }
+}

@@ -1,0 +1,33 @@
+name: Windows build and test
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+      - name: Install build tooling
+        run: python -m pip install -r requirements-build.txt
+      - name: Test and package
+        shell: pwsh
+        run: ./tools/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CivilQuantityCalculator-Windows
+          path: |
+            dist/CivilQuantityCalculator.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error

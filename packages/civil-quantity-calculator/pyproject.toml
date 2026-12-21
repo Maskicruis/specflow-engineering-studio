@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "civil-quantity-calculator"
-version = "1.2.0"
+version = "1.3.0"
 description = "Offline Windows civil engineering quantity calculator with extensible foundation modules"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -9,11 +9,25 @@ Calculator = Callable[[Project], CalculationResult]
 _registry: dict[str, tuple[str, Calculator]] = {}
 _planned = {
     "sloped_footing": "坡形独立基础",
+    "cup": "杯口基础",
     "strip": "条形基础",
+    "combined": "联合基础",
     "raft": "筏板基础",
     "pile": "桩基础与承台",
     "box": "箱形基础",
+    "caisson": "沉井基础",
     "equipment": "设备基础",
+}
+_scope = {
+    "sloped_footing": "底板、坡面顶底尺寸、坡高与柱墩",
+    "cup": "杯口上口、下口、深度及底板",
+    "strip": "分段长度、截面及交接处重叠",
+    "combined": "柱位、联合底板轮廓及变截面",
+    "raft": "筏板边界、板厚、加厚区与洞口",
+    "pile": "桩径、桩长、桩数与承台尺寸",
+    "box": "顶底板、内外墙和空腔",
+    "caisson": "井壁、刃脚、隔墙和封底",
+    "equipment": "设备底座、预留孔和二次灌浆",
 }
 
 
@@ -34,7 +48,7 @@ def foundation_types() -> list[dict]:
     labels = available_calculators()
     for key, label in _planned.items():
         labels.setdefault(key, label)
-    return [{"id": key, "label": label, "available": key in _registry}
+    return [{"id": key, "label": label, "available": key in _registry, "scope": _scope.get(key, "")}
             for key, label in labels.items()]
 
 

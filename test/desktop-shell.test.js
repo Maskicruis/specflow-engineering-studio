@@ -77,7 +77,11 @@ test('desktop layout has titlebar, runtime status and settings drawer', () => {
   assert.match(ui, /class="drawer-backdrop"/);
   assert.match(ui, /data-act="winClose"/);
   assert.equal(pkg.build.extraMetadata.main, 'desktop/main.cjs');
-  assert.equal(pkg.build.productName, 'SpecFlow Engineering Studio');
+  assert.equal(pkg.build.productName, '新能源设计助手');
+  assert.equal(pkg.build.nsis.shortcutName, pkg.build.productName);
+  assert.equal(pkg.build.appId, 'studio.specflow.engineering');
+  assert.equal(pkg.name, 'specflow-engineering-studio');
+  assert.match(main, /app\.setPath\('userData', profileDir\)/);
   assert.equal(pkg.build.win.icon, 'build/app.ico');
   assert.ok(pkg.build.files.includes('build/app.png'));
   assert.ok(pkg.build.files.includes('build/specflow-mark.svg'));

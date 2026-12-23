@@ -98,7 +98,7 @@ try {
             $document = $word.Documents.Open([string]$macroFreePath, $false, $false, $false)
             if ($null -eq $document) { throw 'Word did not reopen the working copy.' }
             Emit-WordEvent @{type='progress';message='Loading the trusted VBA module'}
-            try { $project = $document.VBProject; if ($null -eq $project) { throw 'VBProject is unavailable' }; $components = $project.VBComponents; if ($null -eq $components) { throw 'VBComponents is unavailable' } } catch { throw ('VBA_ACCESS_DISABLED: ' + $_.Exception.Message + '. In Word Trust Center enable Trust access to the VBA project object model. SpecFlow does not change this setting.') }
+            try { $project = $document.VBProject; if ($null -eq $project) { throw 'VBProject is unavailable' }; $components = $project.VBComponents; if ($null -eq $components) { throw 'VBComponents is unavailable' } } catch { throw ('VBA_ACCESS_DISABLED: ' + $_.Exception.Message + '. In Word Trust Center enable Trust access to the VBA project object model. The assistant does not change this setting.') }
             if ($document.Revisions.Count -gt 0) { throw 'The document contains unresolved tracked changes. Accept or reject them in a separate copy first.' }
             foreach ($change in @($request.changes | Sort-Object index -Descending)) {
                 $paragraph = $document.Paragraphs.Item([int]$change.index)

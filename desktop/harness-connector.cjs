@@ -111,7 +111,7 @@ function connectorStatus(options = {}) {
         : `连接工具 ${installedManifest.version} 与 /${SKILL_NAME} 工作流已安装`
       : pluginInstalled
         ? `知识工具已安装，尚缺 /${SKILL_NAME} 工作流`
-        : manifest.name ? '尚未安装 SpecFlow Harness 集成组件' : '未检测到 DeepSeek Harness Studio 配置'
+        : manifest.name ? '尚未安装新能源设计助手的 Harness 集成组件' : '未检测到 DeepSeek Harness Studio 配置'
   };
 }
 
@@ -125,8 +125,8 @@ async function installConnector(options = {}) {
   const root = path.resolve(options.dshHome || dshHome());
   const source = pluginSource();
   const reviewSkillSource = skillSource();
-  if (!fs.existsSync(path.join(source, 'package.json'))) throw new Error('安装包中缺少 SpecFlow Harness 连接工具。');
-  if (!fs.existsSync(path.join(reviewSkillSource, 'SKILL.md'))) throw new Error('安装包中缺少 SpecFlow 工程规范审查工作流。');
+  if (!fs.existsSync(path.join(source, 'package.json'))) throw new Error('安装包中缺少 Harness 连接工具。');
+  if (!fs.existsSync(path.join(reviewSkillSource, 'SKILL.md'))) throw new Error('安装包中缺少工程规范审查工作流。');
   const profile = path.join(root, 'profiles', 'web');
   const manifestPath = path.join(profile, 'package.json');
   const manifest = readJson(manifestPath, null);

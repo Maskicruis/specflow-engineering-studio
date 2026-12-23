@@ -6,7 +6,7 @@ const SOURCE_SHA256 = '321C89B23C56775F5124CAAF39E8E25C76AD9F985958D73769FE5FAF6
 // The user's source is retained unchanged. Only the in-memory runner copy is adapted.
 function buildFormatter(file) {
   const bytes = fs.readFileSync(file);
-  if (crypto.createHash('sha256').update(bytes).digest('hex').toUpperCase() !== SOURCE_SHA256) throw new Error('随附 VBA 文件的校验值不匹配，请重新安装 SpecFlow。');
+  if (crypto.createHash('sha256').update(bytes).digest('hex').toUpperCase() !== SOURCE_SHA256) throw new Error('随附 VBA 文件的校验值不匹配，请重新安装新能源设计助手。');
   let code = bytes.toString('ascii').replace(/^Attribute .*\r?\n/gm, '');
   code = code.replace(/\bMsgBox\b/g, 'SfMessage');
   code = code.replace(/(Option Explicit\s*\r?\n)/i, '$1\nPrivate SfReport As String\nPrivate SfSuccess As Boolean\nPrivate SfProgressPath As String\n');

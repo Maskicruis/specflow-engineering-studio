@@ -67,7 +67,12 @@ app.whenReady().then(async () => {
     await win.loadURL(base);
     await run("showPage('tools')");
     await wait('document.querySelectorAll("[data-tool-card]").length===6');
+    assert.equal(await run('document.title'), '新能源设计助手');
+    await wait('document.querySelectorAll("img.tool-icon").length===6 && Array.from(document.querySelectorAll("img.tool-icon")).every(icon=>icon.complete && icon.naturalWidth===256)');
+    assert.equal(await run('new Set(Array.from(document.querySelectorAll("img.tool-icon"), img=>img.src)).size'),6);
     await capture('catalog');
+    await run("document.documentElement.dataset.theme='light'");
+    await capture('catalog-light');
     await click('[data-tool-filter="electrical"]');
     assert.equal(await run('document.querySelectorAll("[data-tool-card]:not([hidden])").length'),1);
     assert.equal(await run('document.querySelector("[data-tool-card]:not([hidden]) [data-tool-launch]").dataset.toolLaunch'),'electrical');

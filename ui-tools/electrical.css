@@ -10,10 +10,10 @@ body{font-family:"Microsoft YaHei","PingFang SC",sans-serif; background:var(--bg
 header{background:linear-gradient(110deg,#102440,#163b64 80%,#164569); color:#fff; padding:11px 24px;
   display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;}
 .hd-left{display:flex; align-items:center; gap:14px; min-width:0;}
-.hd-mark{width:40px; height:40px; border-radius:9px; background:#fff; padding:4px;
+.hd-mark{width:40px; height:40px;
   display:flex; align-items:center; justify-content:center; flex:0 0 auto;}
 .hd-mark img{max-width:100%; max-height:100%; display:block;}
-.hd-co{font-size:11px; font-weight:600; color:#a9d7ff; letter-spacing:1.4px; line-height:1.35;}
+.hd-co{font-size:11px; font-weight:600; color:#bfddff; letter-spacing:.5px; line-height:1.35;}
 .hd-title{font-size:18px; font-weight:600; letter-spacing:.5px; margin-top:2px; opacity:.97;}
 .hd-sub{font-size:11px; opacity:.78; margin-top:2px;}
 .hd-right{display:flex; align-items:center; gap:10px;}

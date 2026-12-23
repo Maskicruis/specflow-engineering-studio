@@ -27,7 +27,7 @@
 .tool-eyebrow { color: var(--brand-blue); font-size: 9px; }
 .tool-library-head h2 { font-size: 20px; }
 .tool-library-head p, .tool-section-head p, .tool-section-head > span, .tool-filter, .tool-filter-future, .tool-meta, .tool-window-badge, .tool-extension-note p { font-size: 10px; }
-.tool-icon { background: linear-gradient(145deg, var(--accent-soft), color-mix(in srgb, var(--renewable) 11%, var(--surface))); color: var(--accent-2); box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--brand-red) 58%, transparent); }
+.tool-icon { filter: drop-shadow(0 3px 5px color-mix(in srgb, var(--overlay) 22%, transparent)); }
 .tool-filter.active { border-color: var(--brand-blue); background: var(--accent-soft); color: var(--accent-2); }
 .tool-card:hover { border-color: var(--line-2); box-shadow: 0 12px 30px color-mix(in srgb, var(--overlay) 18%, transparent); }
 .road-canvas-wrap { background: var(--canvas-bg); }

@@ -17,7 +17,7 @@ const DISCOVERY_FILE = path.join(os.homedir(), '.dsh', 'integrations', 'specflow
 function normalizeBaseUrl(value) {
   const parsed = new URL(String(value || '').trim())
   if (parsed.protocol !== 'http:' || !['127.0.0.1', 'localhost'].includes(parsed.hostname)) {
-    throw new Error('SpecFlow connector accepts loopback HTTP addresses only')
+    throw new Error('新能源设计助手 connector accepts loopback HTTP addresses only')
   }
   parsed.pathname = ''
   parsed.search = ''
@@ -41,7 +41,7 @@ function withAbsoluteSources(value, baseUrl) {
   if (typeof copy.sourceUrl === 'string' && copy.sourceUrl.startsWith('/')) copy.sourceUrl = baseUrl + copy.sourceUrl
   if (typeof copy.rawSourceUrl === 'string' && copy.rawSourceUrl.startsWith('/')) copy.rawSourceUrl = baseUrl + copy.rawSourceUrl
   if (typeof copy.sourceUrl === 'string' && /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\//i.test(copy.sourceUrl)) {
-    copy.markdownLink = `[打开 SpecFlow 原文 · 第 ${Math.max(1, Number(copy.page) || 1)} 页](${copy.sourceUrl})`
+    copy.markdownLink = `[打开新能源设计助手原文 · 第 ${Math.max(1, Number(copy.page) || 1)} 页](${copy.sourceUrl})`
   }
   for (const [key, item] of Object.entries(copy)) {
     if (key !== 'sourceUrl' && item && typeof item === 'object') copy[key] = withAbsoluteSources(item, baseUrl)
@@ -62,11 +62,11 @@ async function requestJson(config, resource, options = {}, signal) {
       headers: { accept: 'application/json', ...(options.body ? { 'content-type': 'application/json' } : {}), ...(options.headers || {}) }
     })
     const envelope = await response.json().catch(() => ({}))
-    if (!response.ok || envelope.ok === false) throw new Error(envelope?.error?.message || `SpecFlow returned HTTP ${response.status}`)
+    if (!response.ok || envelope.ok === false) throw new Error(envelope?.error?.message || `新能源设计助手 returned HTTP ${response.status}`)
     return { baseUrl, data: withAbsoluteSources(envelope.data ?? envelope, baseUrl) }
   } catch (error) {
-    if (error?.name === 'AbortError') throw new Error('SpecFlow request timed out or was cancelled')
-    throw new Error(`SpecFlow is unavailable. Open SpecFlow Engineering Studio and retry. ${error.message || error}`)
+    if (error?.name === 'AbortError') throw new Error('新能源设计助手 request timed out or was cancelled')
+    throw new Error(`新能源设计助手 is unavailable. Open 新能源设计助手 and retry. ${error.message || error}`)
   } finally {
     clearTimeout(timeout)
     signal?.removeEventListener('abort', onAbort)
@@ -86,35 +86,35 @@ export function apply(ctx, config) {
   ctx.systemPrompt.section({
     name: 'tool:specflow-knowledge',
     order: 111,
-    text: 'Use specflow_search for questions about the user\'s imported engineering standards, specifications, drawings, clauses, tables, and design parameters. Call specflow_list_groups when the user names a project or discipline. If specflow_search returns action=clarify_user, do not answer the engineering conclusion: ask the listed clarification questions first, then call specflow_search again with the original question and the user\'s answers combined. Preserve every returned document title, page, clause reference, sourceUrl, locate data, and markdownLink; never invent citations. In the final answer, append each relevant markdownLink immediately after the supported sentence so the user can open the already-running SpecFlow reader. Prefer specflow_search and synthesize the answer yourself. Use specflow_ask only when the user explicitly wants the standalone SpecFlow model to answer.'
+    text: 'Use specflow_search for questions about the user\'s imported engineering standards, specifications, drawings, clauses, tables, and design parameters. Call specflow_list_groups when the user names a project or discipline. If specflow_search returns action=clarify_user, do not answer the engineering conclusion: ask the listed clarification questions first, then call specflow_search again with the original question and the user\'s answers combined. Preserve every returned document title, page, clause reference, sourceUrl, locate data, and markdownLink; never invent citations. In the final answer, append each relevant markdownLink immediately after the supported sentence so the user can open the already-running 新能源设计助手 reader. Prefer specflow_search and synthesize the answer yourself. Use specflow_ask only when the user explicitly wants the standalone 新能源设计助手 model to answer.'
   })
 
   register(ctx, {
     name: 'specflow_status',
-    description: 'Check whether SpecFlow Engineering Studio is running and whether its standalone LLM is configured.',
+    description: 'Check whether 新能源设计助手 is running and whether its standalone LLM is configured.',
     parameters: {},
     async execute(_args, exec) {
       const health = await requestJson(config, '/api/v1/health', {}, exec.signal)
       const llm = await requestJson(config, '/api/v1/llm', {}, exec.signal)
       return { baseUrl: health.baseUrl, health: health.data, llm: llm.data }
     },
-    presentCall: () => ({ card: 'generic', title: 'Check SpecFlow connection', kind: 'read' })
+    presentCall: () => ({ card: 'generic', title: 'Check 新能源设计助手 connection', kind: 'read' })
   })
 
   register(ctx, {
     name: 'specflow_list_groups',
-    description: 'List SpecFlow document groups and their document counts before narrowing an engineering-document search.',
+    description: 'List 新能源设计助手 document groups and their document counts before narrowing an engineering-document search.',
     parameters: {},
     async execute(_args, exec) {
       const result = await requestJson(config, '/api/v1/groups', {}, exec.signal)
       return { baseUrl: result.baseUrl, ...result.data }
     },
-    presentCall: () => ({ card: 'generic', title: 'List SpecFlow document groups', kind: 'read' })
+    presentCall: () => ({ card: 'generic', title: 'List 新能源设计助手 document groups', kind: 'read' })
   })
 
   register(ctx, {
     name: 'specflow_search',
-    description: 'Plan and search the local SpecFlow engineering document database. It expands engineering terminology, may require a clarification follow-up, and returns grounded excerpts with clickable links that open the running SpecFlow reader.',
+    description: 'Plan and search the local 新能源设计助手 engineering document database. It expands engineering terminology, may require a clarification follow-up, and returns grounded excerpts with clickable links that open the running 新能源设计助手 reader.',
     parameters: {
       query: { type: 'string', required: true, description: 'Engineering question, clause, parameter, or keyword to search for.' },
       top_k: { type: 'number', description: 'Number of results, 1-20. Defaults to 8.' },
@@ -149,17 +149,17 @@ export function apply(ctx, config) {
         ...data
       }
     },
-    presentCall: args => ({ card: 'generic', title: `Search SpecFlow: ${args.query}`, kind: 'read' })
+    presentCall: args => ({ card: 'generic', title: `Search 新能源设计助手: ${args.query}`, kind: 'read' })
   })
 
   register(ctx, {
     name: 'specflow_ask',
-    description: 'Ask the standalone SpecFlow LLM for a knowledge-grounded answer. Use only when the user explicitly wants SpecFlow to generate the answer rather than Harness.',
+    description: 'Ask the standalone 新能源设计助手 LLM for a knowledge-grounded answer. Use only when the user explicitly wants 新能源设计助手 to generate the answer rather than Harness.',
     parameters: {
-      question: { type: 'string', required: true, description: 'Question for the standalone SpecFlow model.' },
+      question: { type: 'string', required: true, description: 'Question for the standalone 新能源设计助手 model.' },
       group_id: { type: 'string', description: 'Optional exact group id.' },
       document_id: { type: 'string', description: 'Optional exact document id.' },
-      conversation_id: { type: 'string', description: 'Optional SpecFlow conversation id for follow-up questions.' },
+      conversation_id: { type: 'string', description: 'Optional 新能源设计助手 conversation id for follow-up questions.' },
       top_k: { type: 'number', description: 'Number of retrieved passages, 1-20. Defaults to 8.' }
     },
     async execute(args, exec) {
@@ -176,6 +176,6 @@ export function apply(ctx, config) {
       }
       return { action: 'answer_with_sources', citationInstruction: 'Keep each citation markdownLink next to the supported sentence.', baseUrl: result.baseUrl, ...data }
     },
-    presentCall: args => ({ card: 'generic', title: `Ask SpecFlow: ${args.question}`, kind: 'read' })
+    presentCall: args => ({ card: 'generic', title: `Ask 新能源设计助手: ${args.question}`, kind: 'read' })
   })
 }

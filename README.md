@@ -1,14 +1,16 @@
-# SpecFlow Engineering Studio
+# 新能源设计助手
 
 面向工程规范与技术资料的本地桌面工作台。它把 **独立 LLM 问答、MinerU 文档解析、工程资料数据库、原文定位与高亮核查** 放在一个 Windows 客户端中，同时通过专用工具插件连接外部 DeepSeek Harness Studio。
 
 [![Latest Release](https://img.shields.io/github/v/release/Maskicruis/specflow-engineering-studio?label=Release)](https://github.com/Maskicruis/specflow-engineering-studio/releases/latest)
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-3276d2)](https://github.com/Maskicruis/specflow-engineering-studio/releases/latest)
-[![Tests](https://img.shields.io/badge/tests-139%20passed-38b27a)](#开发与验证)
+[![Tests](https://img.shields.io/badge/tests-140%20passed-38b27a)](#开发与验证)
 
 > 独立工程版使用单独的产品名、应用标识、数据目录和 Release，不会覆盖早期知识库项目。
 
-![工程助手](docs/assets/engineering-assistant-v0.4.png)
+![新能源设计助手工具工作台](docs/assets/tools-v0.15.0.png)
+
+[查看浅色主题](docs/assets/tools-light-v0.15.0.png)
 
 ## 主要能力
 
@@ -25,9 +27,9 @@
 - **实时流式问答**：模型增量通过 SSE 逐块转发，前端实时更新正文、思考过程和引用；支持停止生成、超时及断线提示，不把未完成回答保存为完整对话。
 - **DeepSeek 余额**：桌面标题栏读取当前用户 DeepSeek Harness 的凭据并查询官方余额接口；密钥不会返回界面、日志或写入仓库。
 - **Harness 一键审查 Skill**：安装连接组件后，直接输入 `/specflow-design-review <设计文件路径>`，自动完成规范分组选择、分主题检索、合规矩阵、引用和非破坏式修订建议，无需重复编写长提示词。
-- **外部 Harness 连接**：不再启动第二套 DSH 服务，也不再占用 Harness 端口；一键安装四个知识工具。Harness 回答中的“打开 SpecFlow 原文”链接会唤醒已经运行的 SpecFlow，并直接定位、高亮对应页。
+- **外部 Harness 连接**：不再启动第二套 DSH 服务，也不再占用 Harness 端口；一键安装四个知识工具。Harness 回答中的“打开新能源设计助手原文”链接会唤醒已经运行的新能源设计助手，并直接定位、高亮对应页。
 - **语义查询规划与追问**：在检索前把工程口语扩展为规范术语，例如把“综合楼”关联到“民用建筑群、民用建筑、公共建筑”等表达；当用途、高度、生产储存内容或相邻建筑信息不足时，先要求补充条件，再给出防火间距或危险性分类结论。
-- **自动服务发现**：SpecFlow 启动时向当前用户的 DSH 目录写入本机回环地址，Harness 工具可自动适配自定义端口或端口回退。
+- **自动服务发现**：新能源设计助手启动时向当前用户的 DSH 目录写入本机回环地址，Harness 工具可自动适配自定义端口或端口回退。
 - **独立模型运行**：无需打开 Harness。直接配置任意 OpenAI 兼容的 DeepSeek、Ollama、vLLM 或其他模型，即可使用智能问答、仅资料库和通用对话。
 - **截图与图片问答**：在输入框按 `Ctrl+V` 粘贴截图，或拖入 / 点击“＋”添加图片；支持缩略图、移除、原图预览、多图发送及最近对话追问。含图片的 DeepSeek 官方请求自动使用图像模型，也可在设置中指定其他兼容模型；智能问答先从图片提取主题，再按选定分组检索规范。
 - **完整工程助手**：像通用大模型客户端一样连续对话；可选“智能问答”“仅资料库”“通用对话”，资料不足时不再让整套系统失去通用问答能力。
@@ -36,7 +38,7 @@
 - **文档数据库**：集中管理 PDF、解析队列、状态、页数、图片和内容规模；通过明确的应用内对话框新建、重命名和删除文件分组，并支持逐文档归组。
 - **分组问答**：问答范围可选择全部文档、指定分组、未分组或单个文档；空分组不会意外回退到全库检索。
 - **MinerU 精准解析**：按真实阅读顺序输出 Markdown/结构化内容，保留表格、图片、页码和页内坐标。
-- **引用与原文核查**：引用编号在相关句子后直接显示为超链接，回答末尾另列“文档名 + 页码 + 条文号 + 打开原文”链接；SpecFlow 与 Harness 中的链接都可回到桌面阅读器并高亮。
+- **引用与原文核查**：引用编号在相关句子后直接显示为超链接，回答末尾另列“文档名 + 页码 + 条文号 + 打开原文”链接；新能源设计助手与 Harness 中的链接都可回到桌面阅读器并高亮。
 - **完整 PDF 阅读器**：自动适合页面，禁用陈旧 PDF 缓存；连续点击引用时隔离加载任务，显示明确加载状态，并可在失败后原位重试。
 - **混合检索**：默认本地 BM25；配置向量模型后自动使用 BM25 + 向量 RRF 融合。
 - **标准接口**：提供版本化 API、能力发现、Schema、SSE 流式问答和结构化条目导出。
@@ -44,6 +46,8 @@
 - **分类设置中心**：解析、独立模型、Harness 连接和软件更新分为四个独立页面。
 
 ![电气计算助手](docs/assets/electrical-v0.14.0.png)
+
+![电气计算助手](docs/assets/electrical-v0.15.0.png)
 
 ![总图技术经济指标](docs/assets/totals-v0.13.0.png)
 
@@ -72,12 +76,12 @@
 1. 打开“设置 → 模型接口”，填写 OpenAI 兼容 Base URL、模型名和 API Key；如只使用本地检索，可以跳过。
 2. 在“设计助手”中选择项目根目录并填写项目名，创建标准目录；随后用全过程清单持续记录已收资料、缺项和责任备注。
 3. 在“资料与解析”中选择文档数据库目录和 `mineru.exe`，保存后点击“检测”。
-4. 如需从 DeepSeek Harness Studio 调用，在“设置 → Harness 连接”确认组件版本与当前 SpecFlow 一致；如显示旧版本，点击“更新至当前版本”，然后完全退出并重启 DeepSeek Harness Studio。
+4. 如需从 DeepSeek Harness Studio 调用，在“设置 → Harness 连接”检查组件是否需要更新；如显示旧版本，点击“更新至当前版本”，然后完全退出并重启 DeepSeek Harness Studio。
 5. 在“文档数据库”页创建项目或专业分组，把已有文件归组；导入新 PDF 时也可以直接指定目标分组。
 6. 在“知识库问答”中选择智能问答、仅资料库或通用对话，并在范围菜单中选择全部文档、指定分组或单个文档。点击正文引用或文后“打开原文”链接即可核查 PDF 并高亮。
-7. 在“文档数据库 → 规范动态监测”登记规范发布网站并选择检查周期。后台计划任务仅在 SpecFlow 服务运行期间执行，也可随时点击“全部立即检查”。
+7. 在“文档数据库 → 规范动态监测”登记规范发布网站并选择检查周期。后台计划任务仅在新能源设计助手服务运行期间执行，也可随时点击“全部立即检查”。
 8. 在“工具工作台”中按专业筛选或搜索工具；每个工具会在独立窗口中打开。道路坡度设计先插入控制节点，再双击节点按指定方向扩展。选中坡段填写真实距离与设计坡度，至少设置一个已知控制标高后计算网络。
-9. 在 DeepSeek Harness 对话中输入 `/specflow-design-review C:\项目\初步设计.docx` 启动完整审查；普通问题由 Agent 调用 `specflow_search`。若返回 `clarify_user`，Harness 会先追问必要工程条件，再重新检索。回答后的原文链接会打开已运行的 SpecFlow。
+9. 在 DeepSeek Harness 对话中输入 `/specflow-design-review C:\项目\初步设计.docx` 启动完整审查；普通问题由 Agent 调用 `specflow_search`。若返回 `clarify_user`，Harness 会先追问必要工程条件，再重新检索。回答后的原文链接会打开已运行的新能源设计助手。
 10. 后续版本可在“设置 → 软件更新”中直接检查、下载和覆盖安装，工程项目、对话、分组和资料库不会被删除。
 
 ## 独立运行与 Agent 接入
@@ -118,7 +122,7 @@ PATCH /api/v1/settings
 ## 数据与隐私
 
 - PDF、解析结果、索引、会话与设置默认保存在当前 Windows 用户的应用数据目录或用户指定的数据库目录；
-- Harness 的项目、会话与模型凭据仍完全由 DeepSeek Harness Studio 管理；SpecFlow 仅写入本机服务发现记录，并在用户点击安装时增加一个工具插件和一个本地审查 Skill；
+- Harness 的项目、会话与模型凭据仍完全由 DeepSeek Harness Studio 管理；新能源设计助手仅写入本机服务发现记录，并在用户点击安装时增加一个工具插件和一个本地审查 Skill；
 - 标题栏余额仅在本机桌面进程中读取 Harness 凭据并访问 DeepSeek 官方余额接口，API Key 不会通过页面桥接返回；
 - 多功能计算器保持在用户指定位置运行，安装包和仓库均不复制该可执行文件；
 - 更新和覆盖安装不会主动删除资料库；
@@ -127,6 +131,8 @@ PATCH /api/v1/settings
 - API Key 不写入仓库，也不会进入 Release 产物。
 
 ## 开发与验证
+
+工具图标的矢量源文件位于 [scripts/render-tool-icons.cjs](scripts/render-tool-icons.cjs)。修改后运行 `npm run icons:tools` 即可生成工作台和独立窗口共用的 PNG 文件。
 
 源码开发使用 Node.js 20+。基础工具和集成测试需要 Python 3.10+，Windows 桌面打包还需要 PyInstaller。普通克隆已包含基础子项目。
 
@@ -145,4 +151,4 @@ npm run build:desktop
 
 道路流向动画采用独立实现，并参考了 MIT 许可项目 [tt-a1i/archify](https://github.com/tt-a1i/archify) 的方向感知 trace-motion 设计思路；启用系统“减少动态效果”后会自动停用动画。
 
-更多文档见[安装说明](docs/INSTALL_CN.md) · [API 契约](docs/API.md) · [电气计算助手](docs/ELECTRICAL_CN.md) · [基础和总图工具](docs/CIVIL_TOOLS_CN.md) · [Word 标准化](docs/WORD_FORMAT_CN.md) · [更新机制](docs/UPDATES_CN.md) · [v0.14.0 更新说明](docs/RELEASE_NOTES_0.14.0_CN.md)
+更多文档见[安装说明](docs/INSTALL_CN.md) · [API 契约](docs/API.md) · [电气计算助手](docs/ELECTRICAL_CN.md) · [基础和总图工具](docs/CIVIL_TOOLS_CN.md) · [Word 标准化](docs/WORD_FORMAT_CN.md) · [更新机制](docs/UPDATES_CN.md) · [v0.15.0 更新说明](docs/RELEASE_NOTES_0.15.0_CN.md)

@@ -75,7 +75,7 @@ function releaseNotes() {
 
 完整性校验：[SHA256SUMS.txt](${download('SHA256SUMS.txt')})
 
-> SpecFlow 安装包不内置 MinerU。首次使用请在右上角“设置”中选择实际的 \`mineru.exe\` 并点击“检测”。
+> 新能源设计助手安装包不内置 MinerU。首次使用请在右上角“设置”中选择实际的 \`mineru.exe\` 并点击“检测”。
 
 ---
 
@@ -110,7 +110,7 @@ async function main() {
     }
     writeChecksums();
   }
-  const metadata = { name: `SpecFlow Engineering Studio ${tag}`, body: releaseNotes(), draft: false, prerelease: false };
+  const metadata = { name: `新能源设计助手 ${tag}`, body: releaseNotes(), draft: false, prerelease: false };
   let release;
   try {
     release = await api('GET', `${apiRoot}/repos/${repository}/releases/tags/${tag}`, token);

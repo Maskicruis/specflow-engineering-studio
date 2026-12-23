@@ -24,13 +24,15 @@ test('embedded browser scripts are syntactically valid', () => {
 
 test('CRRC-inspired branding and both complete theme palettes are wired into every window', () => {
   assert.match(html, /\/brand\/specflow-mark\.svg/);
-  assert.match(html, /Rail · New Energy/);
+  assert.match(html, /<strong>新能源设计助手<\/strong>/);
+  assert.match(html, /class="brand-title">新能源设计助手<\/div>/);
   assert.match(html, /--brand-blue:/);
   assert.match(html, /--brand-red:/);
   assert.match(html, /--renewable:/);
   assert.match(html, /html\[data-theme="light"\]/);
   assert.match(html, /\/app\/brand-theme\.css/);
-  assert.match(brandTheme, /var\(--brand-red\)/);
+  assert.match(brandTheme, /var\(--brand-blue\)/);
+  assert.match(html, /var\(--brand-red\)/);
   assert.match(slopeToolHtml, /localStorage\.getItem\('kb-theme'\)/);
   assert.match(slopeToolScript, /window\.addEventListener\('storage'/);
   assert.match(slopeToolTheme, /html\[data-theme="light"\]/);

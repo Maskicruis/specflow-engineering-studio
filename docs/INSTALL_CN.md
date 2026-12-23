@@ -1,15 +1,17 @@
-# SpecFlow Engineering Studio 安装说明
+# 新能源设计助手安装说明
 
 ## 推荐安装方式
 
+从 v0.15.0 起，桌面程序和快捷方式使用“新能源设计助手”。为兼容旧版在线更新，GitHub 下载文件沿用 `SpecFlow-Engineering-Studio-` 前缀。升级会沿用旧版的设置和文档数据库位置。
+
 从 [GitHub Releases](https://github.com/Maskicruis/specflow-engineering-studio/releases/latest) 下载名称包含 `Setup` 的 Windows x64 安装包。安装向导允许选择目录，并可创建桌面和开始菜单快捷方式。若不希望安装，可下载 `Portable` 便携版直接运行。
 
-## 首次启动必须完成的配置
+## 使用文档数据库前配置 MinerU
 
-SpecFlow v0.11.1 包含独立 Node.js 运行时，不要求系统预装 Node.js。它不再内置或启动 DeepSeek Harness，因而可以与 DeepSeek Harness Studio 同时运行。MinerU 仍是独立的 PDF 解析引擎；安装 SpecFlow 并不等于安装 MinerU。
+新能源设计助手内置 Node.js 运行时，可以与 DeepSeek Harness Studio 同时运行。导入 PDF 到文档数据库前，请另行配置 MinerU。
 
 1. 安装并确认 MinerU 可在本机运行；
-2. 打开 SpecFlow 右上角“设置”；
+2. 打开新能源设计助手右上角“设置”；
 3. 在“MinerU 解析引擎”中点击“浏览”，选择 `mineru.exe`（也可填写完整路径）；
 4. 点击“检测”，看到“可用”后再导入 PDF；
 5. 选择文档数据库目录并保存设置。
@@ -40,28 +42,28 @@ Word 标准化：在工具工作台打开「Word 格式标准化」（`Ctrl+Alt+
 ## 连接 DeepSeek Harness Studio（可选）
 
 1. 先安装并启动一次 DeepSeek Harness Studio，使它创建当前用户的 `%USERPROFILE%\.dsh\profiles\web`；
-2. 打开 SpecFlow“设置 → Harness 连接”；
+2. 打开新能源设计助手“设置 → Harness 连接”；
 3. 点击“安装 / 更新集成组件”；
 4. 完全退出并重新启动 DeepSeek Harness Studio。
 
-每次升级 SpecFlow 后，请打开“设置 → Harness 连接”确认连接组件版本。若安装的是旧组件，页面会显示“请更新到当前版本”；点击更新并重启 Harness。仅覆盖安装 SpecFlow 不会静默修改正在运行的 Harness 进程。
+每次升级新能源设计助手后，请打开“设置 → Harness 连接”确认连接组件版本。若安装的是旧组件，页面会显示“请更新到当前版本”；点击更新并重启 Harness。仅覆盖安装新能源设计助手不会静默修改正在运行的 Harness 进程。
 
-Harness 中会新增 `specflow_status`、`specflow_list_groups`、`specflow_search` 和 `specflow_ask`，并安装 `/specflow-design-review` 本地 Skill。`specflow_search` 会先规划查询：自动补充规范术语，信息不足时返回追问问题；回答中的链接可以唤醒已打开的 SpecFlow 并定位原文。日常使用可直接输入：
+Harness 中会新增 `specflow_status`、`specflow_list_groups`、`specflow_search` 和 `specflow_ask`，并安装 `/specflow-design-review` 本地 Skill。`specflow_search` 会先规划查询：自动补充规范术语，信息不足时返回追问问题；回答中的链接可以唤醒已打开的新能源设计助手并定位原文。日常使用可直接输入：
 
 ```text
 /specflow-design-review C:\项目\初步设计.docx
 ```
 
-Skill 会自动检测 SpecFlow、选择相关规范分组、分主题检索、生成合规性对照表与修订建议，并始终保留原文件。也可以在命令后追加“仅审查消防章节”“使用变电站规范分组”或“仅生成审查报告”。只有明确需要 SpecFlow 内部模型生成回答时才使用 `specflow_ask`。
+Skill 会自动检测新能源设计助手、选择相关规范分组、分主题检索、生成合规性对照表与修订建议，并始终保留原文件。也可以在命令后追加“仅审查消防章节”“使用变电站规范分组”或“仅生成审查报告”。只有明确需要新能源设计助手内部模型生成回答时才使用 `specflow_ask`。
 
-连接工具只访问 `127.0.0.1` / `localhost`。SpecFlow 会自动发布当前本机服务地址，因此自定义服务端口或默认端口被占用时不需要在 Harness 中重复配置。集成安装只增加一个工具插件和 `%USERPROFILE%\.dsh\skills\specflow-design-review`，不会修改 Harness Studio 源码，也不会覆盖模型、会话或其他社区插件。
+连接工具只访问 `127.0.0.1` / `localhost`。新能源设计助手会自动发布当前本机服务地址，因此自定义服务端口或默认端口被占用时不需要在 Harness 中重复配置。集成安装只增加一个工具插件和 `%USERPROFILE%\.dsh\skills\specflow-design-review`，不会修改 Harness Studio 源码，也不会覆盖模型、会话或其他社区插件。
 
 ## 完整性校验
 
 Release 附带 `SHA256SUMS.txt`。PowerShell 可用以下命令核对：
 
 ```powershell
-Get-FileHash .\SpecFlow-Engineering-Studio-Setup-0.11.1-x64.exe -Algorithm SHA256
+Get-FileHash .\SpecFlow-Engineering-Studio-Setup-0.15.0-x64.exe -Algorithm SHA256
 ```
 
 输出应与 `SHA256SUMS.txt` 对应行一致。

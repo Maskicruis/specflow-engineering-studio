@@ -128,7 +128,7 @@ test('hands a Harness citation link to the running SpecFlow desktop listener', a
   const response = await fetch(`http://127.0.0.1:${server.address().port}/open/citation?doc=doc_test&page=9&item=p9-i2&ref=5.2.7&bbox=1,2,3,4&nbbox=.1,.2,.3,.4`);
   const payload = await opened;
   assert.equal(response.status, 200);
-  assert.match(await response.text(), /已发送到 SpecFlow/);
+  assert.match(await response.text(), /已发送到新能源设计助手/);
   assert.deepEqual(payload, { docId: 'doc_test', page: 9, itemId: 'p9-i2', ref: '5.2.7', bbox: [1, 2, 3, 4], bboxNormalized: [0.1, 0.2, 0.3, 0.4] });
 });
 

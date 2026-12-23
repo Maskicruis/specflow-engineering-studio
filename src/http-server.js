@@ -212,6 +212,11 @@ function createHttpServer({ service = new KnowledgeBaseService() } = {}) {
       }
       if (pathname === '/tools/road-slope') return sendStaticAsset(request, response, 'ui-tools/road-slope.html', roadSlopeToolFile, 'text/html; charset=utf-8');
       if (pathname === '/tools/word-format') return sendStaticAsset(request, response, 'ui-tools/word-format.html', path.join(ROOT, 'ui-tools', 'word-format.html'), 'text/html; charset=utf-8');
+      const toolIcon = pathname.match(/^\/tool-icons\/(calculator|foundation-quantities|site-indicators|electrical|word-format|road-slope)\.png$/);
+      if (toolIcon) {
+        const file = 'build/tool-icons/' + toolIcon[1] + '.png';
+        return sendStaticAsset(request, response, file, path.join(ROOT, file), MIMES['.png']);
+      }
       if (pathname === '/brand/specflow-mark.svg') {
         return sendStaticAsset(request, response, 'build/specflow-mark.svg', path.join(ROOT, 'build', 'specflow-mark.svg'), 'image/svg+xml');
       }
@@ -256,7 +261,7 @@ function createHttpServer({ service = new KnowledgeBaseService() } = {}) {
         if (payload.ref) fallback.set('ref', payload.ref);
         if (payload.bbox) fallback.set('bbox', payload.bbox.join(','));
         if (payload.bboxNormalized) fallback.set('nbbox', payload.bboxNormalized.join(','));
-        return sendHtml(response, 200, '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>正在打开 SpecFlow</title><style>body{margin:0;background:#0d0f12;color:#e8ebf2;font:14px system-ui;display:grid;place-items:center;min-height:100vh}.card{max-width:520px;padding:28px;border:1px solid #303746;border-radius:16px;background:#171a20;text-align:center}a{color:#86aaff}</style><div class="card"><h2>已发送到 SpecFlow</h2><p>原文定位已发送到正在运行的 SpecFlow Engineering Studio。</p><p>如果桌面窗口没有响应，请确认 SpecFlow 正在运行，或<a href="/?' + fallback.toString() + '">在浏览器中打开</a>。</p></div><script>setTimeout(function(){window.close()},900)</script>');
+        return sendHtml(response, 200, '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>正在打开新能源设计助手</title><style>body{margin:0;background:#0d0f12;color:#e8ebf2;font:14px system-ui;display:grid;place-items:center;min-height:100vh}.card{max-width:520px;padding:28px;border:1px solid #303746;border-radius:16px;background:#171a20;text-align:center}a{color:#86aaff}</style><div class="card"><h2>已发送到新能源设计助手</h2><p>原文定位已发送到正在运行的新能源设计助手。</p><p>如果桌面窗口没有响应，请确认新能源设计助手正在运行，或<a href="/?' + fallback.toString() + '">在浏览器中打开</a>。</p></div><script>setTimeout(function(){window.close()},900)</script>');
       }
 
       // Stable, versioned interface for agents and external schedulers.

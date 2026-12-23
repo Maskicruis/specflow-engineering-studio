@@ -36,7 +36,7 @@ class DesignToolRegistry {
         description: '调用已配置的本地工程计算程序，适合常用公式与数值计算',
         category: 'general',
         discipline: '通用计算',
-        icon: '∑',
+        icon: '/tool-icons/calculator.png',
         launchMode: 'external',
         path: String(stored?.tools?.[CALCULATOR_ID]?.path || calculatorPath),
         hotkey: 'Ctrl+Alt+C',
@@ -54,20 +54,20 @@ class DesignToolRegistry {
     return {
       items: [this.publicTool(this.tools[CALCULATOR_ID]), {
         id: 'foundation-quantities', name: '土建结构工程量', description: '基础工程量统计，含扩展基础、柱与钢筋。另有 9 类基础及总图估算预留入口',
-        category: 'structure', discipline: '土建结构', icon: '▤', launchMode: 'window', route: '/tools/foundation-quantities',
+        category: 'structure', discipline: '土建结构', icon: '/tool-icons/foundation-quantities.png', launchMode: 'window', route: '/tools/foundation-quantities',
         hotkey: 'Ctrl+Alt+F', kind: 'built-in', available: true
       }, {
         id: 'site-indicators', name: '技术经济指标统计', description: '总图经济指标，按总量或单体计算容积率、建筑密度、建筑系数、停车与投资',
-        category: 'site', discipline: '总图与道路', icon: '%', launchMode: 'window', route: '/tools/site-indicators',
+        category: 'site', discipline: '总图与道路', icon: '/tool-icons/site-indicators.png', launchMode: 'window', route: '/tools/site-indicators',
         hotkey: 'Ctrl+Alt+E', kind: 'built-in', available: true
       }, {
         id: 'electrical', name: '电气计算助手', description: '风机箱变间电缆选型、高压电缆选型、无功补偿计算与报告打印',
-        category: 'electrical', discipline: '电气', icon: 'ϟ', launchMode: 'window', route: '/tools/electrical',
+        category: 'electrical', discipline: '电气', icon: '/tool-icons/electrical.png', launchMode: 'window', route: '/tools/electrical',
         hotkey: 'Ctrl+Alt+D', kind: 'built-in', available: true
       }, {
-        id: 'road-slope', name: '道路排水坡度设计', description: '根据实际距离、坡向和控制标高计算逐节点排水网络', category: 'site', discipline: '总图与道路', icon: '↘', launchMode: 'window', route: '/tools/road-slope', hotkey: 'Ctrl+Alt+R', kind: 'built-in', available: true
+        id: 'road-slope', name: '道路排水坡度设计', description: '根据实际距离、坡向和控制标高计算逐节点排水网络', category: 'site', discipline: '总图与道路', icon: '/tool-icons/road-slope.png', launchMode: 'window', route: '/tools/road-slope', hotkey: 'Ctrl+Alt+R', kind: 'built-in', available: true
       }, {
-        id: 'word-format', name: 'Word 格式标准化', description: '随附 V35.1 VBA 统一格式，可选 LLM 结构审查并在确认后生成独立副本', category: 'document', discipline: '工程文档', icon: 'W', launchMode: 'window', route: '/tools/word-format', hotkey: 'Ctrl+Alt+W', kind: 'built-in', available: true
+        id: 'word-format', name: 'Word 格式标准化', description: '随附 V35.1 VBA 统一格式，可选 LLM 结构审查并在确认后生成独立副本', category: 'document', discipline: '工程文档', icon: '/tool-icons/word-format.png', launchMode: 'window', route: '/tools/word-format', hotkey: 'Ctrl+Alt+W', kind: 'built-in', available: true
       }]
     };
   }

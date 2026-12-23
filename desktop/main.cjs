@@ -10,6 +10,12 @@ const { DesignToolRegistry } = require('./design-tools.cjs');
 const updateConfig = require('../build/update-config.json');
 const packageMetadata = require('../package.json');
 
+// Keep the established profile (including a caller-supplied --user-data-dir) across the rename.
+const productName = '新能源设计助手';
+const profileDir = app.getPath('userData');
+app.setName(productName);
+app.setPath('userData', profileDir);
+
 let backend = null;
 let mainWindow = null;
 let runtimeInfo = null;
@@ -26,20 +32,20 @@ if (process.env.SPECFLOW_CAPTURE_PATH) app.disableHardwareAcceleration();
 
 const BUILT_IN_TOOL_WINDOWS = Object.freeze({
   'foundation-quantities': {
-    title: '土建结构工程量 · SpecFlow', route: '/tools/foundation-quantities', width: 1340, height: 880, minWidth: 860, minHeight: 620
+    title: '土建结构工程量', route: '/tools/foundation-quantities', width: 1340, height: 880, minWidth: 860, minHeight: 620
   },
   'site-indicators': {
-    title: '技术经济指标统计 · SpecFlow', route: '/tools/site-indicators', width: 1340, height: 880, minWidth: 860, minHeight: 620
+    title: '技术经济指标统计', route: '/tools/site-indicators', width: 1340, height: 880, minWidth: 860, minHeight: 620
   },
   electrical: {
-    title: '电气计算助手 · SpecFlow', route: '/tools/electrical', width: 1440, height: 930, minWidth: 980, minHeight: 650,
+    title: '电气计算助手', route: '/tools/electrical', width: 1440, height: 930, minWidth: 980, minHeight: 650,
     standalone: true
   },
   'word-format': {
-    title: 'Word 格式标准化 · SpecFlow', route: '/tools/word-format', width: 1180, height: 820, minWidth: 860, minHeight: 620
+    title: 'Word 格式标准化', route: '/tools/word-format', width: 1180, height: 820, minWidth: 860, minHeight: 620
   },
   'road-slope': {
-    title: '道路排水坡度设计 · SpecFlow',
+    title: '道路排水坡度设计',
     route: '/tools/road-slope',
     width: 1280,
     height: 820,
@@ -96,7 +102,7 @@ async function startBackend() {
   if (firstRun) {
     backend.service.updateSettings({
       library: captureDataDir ? path.join(dataDir, '文档数据库')
-        : path.join(app.getPath('documents'), 'SpecFlow Engineering Studio', '文档数据库')
+        : path.join(app.getPath('documents'), productName, '文档数据库')
     });
   }
 
@@ -160,7 +166,7 @@ function openBuiltInToolWindow(toolId) {
     current.focus();
     return { id, opened: true, reused: true };
   }
-  if (!runtimeInfo) throw new Error('SpecFlow 本地服务尚未就绪');
+  if (!runtimeInfo) throw new Error('新能源设计助手本地服务尚未就绪');
   const toolWindow = new BrowserWindow({
     width: definition.width,
     height: definition.height,
@@ -169,8 +175,8 @@ function openBuiltInToolWindow(toolId) {
     show: false,
     autoHideMenuBar: true,
     backgroundColor: '#08111e',
-    title: definition.title,
-    icon: path.join(__dirname, '..', 'build', 'app.ico'),
+    title: definition.title + ' · ' + productName,
+    icon: path.join(__dirname, '..', 'build', 'tool-icons', id + '.png'),
     webPreferences: {
       ...(definition.standalone ? {} : { preload: path.join(__dirname, 'preload.cjs') }),
       contextIsolation: true,
@@ -283,7 +289,7 @@ function createMainWindow(url) {
     frame: false,
     autoHideMenuBar: true,
     backgroundColor: '#08111e',
-    title: 'SpecFlow Engineering Studio',
+    title: productName,
     icon: path.join(__dirname, '..', 'build', 'app.ico'),
     webPreferences: {
       backgroundThrottling: !capturePath,
@@ -330,7 +336,7 @@ function createMainWindow(url) {
             await mainWindow.webContents.executeJavaScript(`openCitation(${JSON.stringify(captureCitation.docId)},${Number(captureCitation.page) || 1},${JSON.stringify(captureCitation.ref || '')},${JSON.stringify(captureCitation.bbox || '')},${JSON.stringify(captureCitation.bboxNormalized || '')},${JSON.stringify(captureCitation.itemId || '')})`);
             await new Promise(resolve => setTimeout(resolve, 1200));
           }
-          if (['foundation-quantities', 'site-indicators', 'electrical'].includes(captureTool)) {
+          if (capturePage === 'tools' || captureTool) {
             // Refresh the hidden window's backing frame after async rendering.
             mainWindow.webContents.invalidate();
             await mainWindow.webContents.capturePage();
@@ -382,7 +388,7 @@ else {
     backend.server.on('specflow:open-citation', openCitationInMain);
     createMainWindow(runtime.url);
   }).catch(error => {
-    dialog.showErrorBox('SpecFlow 启动失败', error && error.message ? error.message : String(error));
+    dialog.showErrorBox(productName + '启动失败', error && error.message ? error.message : String(error));
     app.quit();
   });
 }

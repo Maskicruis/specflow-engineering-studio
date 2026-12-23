@@ -186,11 +186,11 @@ POST 使用 `Content-Type: application/json`，请求体为 `{ project, followTo
 | POST | `/api/v1/spec-monitors/:id/check` | 立即检查一个任务 |
 | POST | `/api/v1/spec-monitors/check-all` | 立即检查所有启用任务（最多 3 个并发） |
 
-计划任务只在 SpecFlow 服务运行时执行；服务启动后会补查已经到期的任务。周期范围为 30 分钟至 30 天。抓取器只允许公开 HTTP/HTTPS 地址，解析 DNS 后拒绝环回、链路本地和私网目标，并在每次重定向后重新校验；单次响应限制 5 MB、超时 20 秒。页面有规范链接时以排序后的链接集合生成稳定指纹，没有链接时按正文（非文本响应按原始字节）生成指纹。
+计划任务只在新能源设计助手服务运行时执行；服务启动后会补查已经到期的任务。周期范围为 30 分钟至 30 天。抓取器只允许公开 HTTP/HTTPS 地址，解析 DNS 后拒绝环回、链路本地和私网目标，并在每次重定向后重新校验；单次响应限制 5 MB、超时 20 秒。页面有规范链接时以排序后的链接集合生成稳定指纹，没有链接时按正文（非文本响应按原始字节）生成指纹。
 
 ## 与设计流程 / 其它系统联动（预留）
 
-1. **定位跳转**：`citations[].sourceUrl` 是本机 HTTP 唤醒链接；从 Harness 点击后会激活已运行的 SpecFlow，并按 `locate`（docId + page + itemId + bbox + bboxNormalized）打开、高亮原文。`rawSourceUrl` 用于只读取原 PDF；
+1. **定位跳转**：`citations[].sourceUrl` 是本机 HTTP 唤醒链接；从 Harness 点击后会激活已运行的新能源设计助手，并按 `locate`（docId + page + itemId + bbox + bboxNormalized）打开、高亮原文。`rawSourceUrl` 用于只读取原 PDF；
 2. **结构化条目**：`POST /api/v1/export/items` `{docId, itemIds?}` → `item-cards`（含 `ref` 条文号、文本/表格 HTML、`locate`），可直接喂给设计流程做参数核查或生成「规范条目卡片」；
 3. **会话回溯**：`GET /api/v1/conversations` / `/{id}`，回答与引用可审计；
 4. **能力发现**：外部系统启动时读 `/api/v1/capabilities` 决定是否启用问答/导出。

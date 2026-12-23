@@ -2071,7 +2071,7 @@ function printCssText(){
 function cleanupPagedReport(){
   const old = document.getElementById("printRoot");
   if (old && old.parentNode) old.parentNode.removeChild(old);
-  if (document.title === "") document.title = "电气计算助手 · SpecFlow";
+  if (document.title === "") document.title = "电气计算助手 · 新能源设计助手";
 }
 window.addEventListener("afterprint", cleanupPagedReport);
 

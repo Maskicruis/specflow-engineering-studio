@@ -55,8 +55,8 @@ window.Civil = (() => {
   }
   function start(config) {
     const root = $('#workspace');
-    root.innerHTML = `<header><div class="brand"><img src="/brand/specflow-mark.svg" alt=""><div>
-        <small>SpecFlow　/　${esc(config.discipline)}</small><h1>${esc(config.title)}</h1></div></div>
+    root.innerHTML = `<header><div class="brand"><img src="/tool-icons/${esc(config.id)}.png" alt=""><div>
+        <small>新能源设计助手　/　${esc(config.discipline)}</small><h1>${esc(config.title)}</h1></div></div>
       <nav>${btn('new','新建')+btn('sample','示例')+btn('open','打开')+btn('save','保存工程','secondary')+btn('export','导出 CSV','primary')}</nav>
       <input type="file" id="file" accept=".json,application/json" hidden></header>
       <section class="toolbar"><span class="doc"></span><span id="autosave"></span>

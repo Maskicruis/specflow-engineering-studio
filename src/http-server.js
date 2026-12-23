@@ -197,9 +197,9 @@ function createHttpServer({ service = new KnowledgeBaseService() } = {}) {
     }
     try {
       if (pathname === '/') return sendStaticAsset(request, response, 'ui.html', uiFile, 'text/html; charset=utf-8');
-      const civilPage = pathname.match(/^\/tools\/(foundation-quantities|site-indicators)$/);
-      if (civilPage) {
-        const file = 'ui-tools/' + civilPage[1] + '.html';
+      const toolPage = pathname.match(/^\/tools\/(foundation-quantities|site-indicators|electrical)$/);
+      if (toolPage) {
+        const file = 'ui-tools/' + toolPage[1] + '.html';
         return sendStaticAsset(request, response, file, path.join(ROOT, file), MIMES['.html']);
       }
       if (pathname === '/api/v1/foundations' && request.method === 'GET') {
@@ -230,6 +230,7 @@ function createHttpServer({ service = new KnowledgeBaseService() } = {}) {
       if (pathname.startsWith('/tool-assets/')) {
         const filename = path.basename(pathname);
         if (!['road-slope-window.js', 'road-slope-window.css', 'word-format-window.js', 'word-format-window.css', 'word-format-guide.js',
+          'electrical.css', 'electrical.js', 'electrical-weather.js', 'electrical-project.js', 'electrical-ui.js',
           'civil-kit.js', 'civil.css', 'foundation-quantities.js', 'site-indicators.js'].includes(filename)) throw new HttpError(404, '工具界面资源不存在', 'NOT_FOUND');
         return sendStaticAsset(request, response, 'ui-tools/' + filename, path.join(ROOT, 'ui-tools', filename), MIMES[path.extname(filename).toLowerCase()] || 'application/octet-stream');
       }

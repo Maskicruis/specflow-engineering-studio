@@ -10,6 +10,10 @@
 | GET | `/api/v1/capabilities` | 能力、检索模式、schema 与接口清单 |
 | GET | `/api/v1/health` | 服务/索引/LLM/向量/会话状态 |
 
+## 电气计算助手
+
+`GET /tools/electrical` 返回[电气计算助手](ELECTRICAL_CN.md)的 HTML 页面，能力标识为 `electrical`。计算、气象与系数查询、表格和工程文件读写均在页面本地完成，无需提交工程数据。`.hnlt` 读取器只解析参数标记后的 JSON，不执行原文件脚本。
+
 ## 基础工程量与总图指标
 
 工作台页面 `/tools/foundation-quantities` 和 `/tools/site-indicators` 返回 HTML。接口清单由 `GET /api/v1/capabilities` 提供。

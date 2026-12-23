@@ -1,6 +1,6 @@
 {
   "name": "specflow-engineering-studio",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "private": true,
   "description": "工程设计工作台：项目目录、全过程检查、设计工具、独立 LLM、MinerU 文档数据库与 Harness 工作流",
   "type": "commonjs",
@@ -18,9 +18,10 @@
     "serve": "node cli.js serve",
     "test": "node --test",
     "qa:civil": "electron scripts/qa-civil.cjs",
+    "qa:electrical": "electron scripts/qa-electrical.cjs",
     "qa:chat": "electron scripts/qa-chat-view.cjs",
     "check:chat": "node --check ui-modules/chat-view.js && node --check scripts/qa-chat-view.cjs",
-    "check": "node --check server.js && node --check cli.js && node --check desktop/main.cjs && node --check desktop/preload.cjs && node --check desktop/update-manager.cjs && node --check desktop/harness-connector.cjs && node --check desktop/deepseek-balance.cjs && node --check desktop/design-tools.cjs && node --check src/project-workspace.js && node --check src/spec-monitor.js && node --check src/query-planner.js && node --check src/citation-links.js && node --check src/chat-images.js && node --check src/llm.js && node --check src/qa.js && node --check src/service.js && node --check src/http-server.js && node --check src/word-format.js && node --check src/word-vba-adapter.js && node --check ui-modules/stream-client.js && node --check ui-modules/chat-images.js && node --check ui-modules/road-slope-core.js && node --check ui-modules/workspace.js && node --check ui-tools/road-slope-window.js && node --check ui-tools/word-format-window.js && node --check scripts/prepare-runtime.cjs && node --check scripts/publish-release.cjs && node --check scripts/prepare-foundation.cjs && node --check scripts/qa-civil.cjs && node --check src/foundation-engine.js && node --check ui-modules/site-indicators-core.js && node --check ui-modules/site-sources.js && node --check ui-modules/takeoff-sources.js && node --check ui-tools/civil-kit.js && node --check ui-tools/foundation-quantities.js && node --check ui-tools/site-indicators.js"
+    "check": "node --check server.js && node --check cli.js && node --check desktop/main.cjs && node --check desktop/preload.cjs && node --check desktop/update-manager.cjs && node --check desktop/harness-connector.cjs && node --check desktop/deepseek-balance.cjs && node --check desktop/design-tools.cjs && node --check src/project-workspace.js && node --check src/spec-monitor.js && node --check src/query-planner.js && node --check src/citation-links.js && node --check src/chat-images.js && node --check src/llm.js && node --check src/qa.js && node --check src/service.js && node --check src/http-server.js && node --check src/word-format.js && node --check src/word-vba-adapter.js && node --check ui-modules/stream-client.js && node --check ui-modules/chat-images.js && node --check ui-modules/road-slope-core.js && node --check ui-modules/workspace.js && node --check ui-tools/road-slope-window.js && node --check ui-tools/word-format-window.js && node --check scripts/prepare-runtime.cjs && node --check scripts/publish-release.cjs && node --check scripts/prepare-foundation.cjs && node --check scripts/qa-civil.cjs && node --check src/foundation-engine.js && node --check ui-modules/site-indicators-core.js && node --check ui-modules/site-sources.js && node --check ui-modules/takeoff-sources.js && node --check ui-tools/civil-kit.js && node --check ui-tools/foundation-quantities.js && node --check ui-tools/site-indicators.js && node --check ui-tools/electrical.js && node --check ui-tools/electrical-ui.js && node --check ui-tools/electrical-project.js && node --check ui-tools/electrical-weather.js && node --check scripts/qa-electrical.cjs"
   },
   "author": "Maskicruis",
   "dependencies": {

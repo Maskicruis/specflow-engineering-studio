@@ -1,0 +1,487 @@
+:root{
+  --bg:#f2f5f9; --panel:#ffffff; --line:#e3e8ef; --line2:#eef2f7; --txt:#1f2937; --sub:#6b7280;
+  --brand:#1d4ed8; --brand-d:#1e3a8a; --brand-bg:#eff6ff;
+  --ok:#059669; --ok-bg:#ecfdf5; --warn:#b45309; --warn-bg:#fffbeb;
+  --err:#b91c1c; --err-bg:#fef2f2;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif; background:var(--bg); color:var(--txt); font-size:14px;}
+/* ---------------- 布局 ---------------- */
+header{background:linear-gradient(110deg,#102440,#163b64 80%,#164569); color:#fff; padding:11px 24px;
+  display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;}
+.hd-left{display:flex; align-items:center; gap:14px; min-width:0;}
+.hd-mark{width:40px; height:40px; border-radius:9px; background:#fff; padding:4px;
+  display:flex; align-items:center; justify-content:center; flex:0 0 auto;}
+.hd-mark img{max-width:100%; max-height:100%; display:block;}
+.hd-co{font-size:11px; font-weight:600; color:#a9d7ff; letter-spacing:1.4px; line-height:1.35;}
+.hd-title{font-size:18px; font-weight:600; letter-spacing:.5px; margin-top:2px; opacity:.97;}
+.hd-sub{font-size:11px; opacity:.78; margin-top:2px;}
+.hd-right{display:flex; align-items:center; gap:10px;}
+.hd-btn{background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.3); color:#fff;
+  border-radius:8px; padding:8px 14px; font-size:12.5px; cursor:pointer;}
+.hd-btn:hover{background:rgba(255,255,255,.24);}
+.hd-btn.dark{background:#fff; border-color:var(--line); color:#334155; font-size:13px; padding:8px 16px;}
+.hd-btn.dark:hover{background:#f1f5f9;}
+/* 模块内工具条 */
+.mod-tools{display:flex; align-items:center; justify-content:flex-end; gap:10px;
+  width:100%; margin-bottom:2px;}
+.mod-tools .mt-tip{font-size:12.5px; color:#536680; margin-right:auto;}
+/* V2.0.7 第 5 条：页头 + 模块页签 + 模块工具条固定在页面最上方（滚动不移出视野）。
+   三段级联 sticky：header 常驻顶部；modbar 贴 header 底；mod-tools 贴 modbar 底。
+   高度由 JS syncHeaderSticky() 实时测量写入 CSS 变量（header 可 flex-wrap 换行，高度不固定） */
+header{position:sticky; top:0; z-index:60;}
+.modbar{position:sticky; top:var(--hdH, 83px); z-index:59; background:var(--bg);}
+.mod-tools{position:sticky; top:calc(var(--hdH, 83px) + var(--mbH, 55px)); z-index:58;
+  background:#fff; padding:9px 0 4px; margin:-9px 0 -4px;}
+
+/* ---------------- 模块页签 ---------------- */
+.modbar{display:flex; gap:8px; padding:14px 20px 0; flex-wrap:wrap;}
+.modbar button{background:#fff; border:1px solid var(--line); border-radius:10px 10px 0 0; border-bottom:none;
+  padding:10px 20px; font-size:13.5px; cursor:pointer; color:#475569; font-family:inherit; position:relative; top:1px;}
+.modbar button:hover{background:#f8fafc;}
+.modbar button.on{background:#fff; color:var(--brand); font-weight:600; box-shadow:0 -3px 0 var(--brand) inset;
+  border-color:var(--line);}
+.modbar button .pill{font-size:10.5px; background:#f1f5f9; color:#64748b; border-radius:8px; padding:1px 7px; margin-left:6px;}
+.modbar button.on .pill{background:var(--brand-bg); color:var(--brand);}
+
+.wrap{display:flex; gap:16px; padding:14px 20px 26px; align-items:flex-start; flex-wrap:wrap;
+  background:#fff; border-top:1px solid var(--line); margin:0 20px; border-radius:0 12px 12px 12px;
+  box-shadow:0 2px 8px rgba(15,23,42,.05);}
+.wrap.hidden{display:none;}
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:0 0 14px; overflow:hidden;}
+.left{flex:0 0 392px; max-width:392px;}
+.right{flex:1 1 560px; min-width:520px;}
+.panel-hd{padding:12px 16px; border-bottom:1px solid var(--line2); display:flex; align-items:center;
+  justify-content:space-between; gap:10px; background:#fbfcfe;}
+.panel-hd h2{font-size:14.5px; color:var(--brand-d); font-weight:600;}
+.panel-bd{padding:14px 16px 0;}
+
+h3.sec{font-size:12.5px; color:#475569; font-weight:600; letter-spacing:.5px;
+  margin:16px 0 9px; padding-left:8px; border-left:3px solid var(--brand);}
+h3.sec:first-child{margin-top:2px;}
+.grid{display:grid; grid-template-columns:1fr 1fr; gap:11px 12px;}
+/* V1.4.8.1 第 2 条：负荷参数按指定四行布局：
+   第 1 行 [单台设备容量 + 单位]，第 2 行 [电压等级]，
+   第 3 行 [数量 + 功率因数 + 单根电缆长度]，第 4 行 [是否考虑地线 + 地线根数]，说明文字独占一行 */
+.lp{display:flex; flex-wrap:wrap; gap:11px 12px;}
+.lp .field{min-width:0;}
+.lp .f-power{flex:1 1 100%;}
+.lp .f-volt{flex:1 1 100%;}
+.lp .f-s{flex:1 1 0;}
+.lp .f-len{flex:1 1 0;}
+.lp .f-grd{flex:1 1 100%;}
+.lp > .hint{flex:1 1 100%; margin:0; font-size:11px; color:#94a3b8; line-height:1.5;}
+.field{display:flex; flex-direction:column; gap:4px; min-width:0;}
+.field label{font-size:12px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.field select,.field input{padding:7px 8px; border:1px solid var(--line); border-radius:7px; font-size:13px;
+  background:#fff; width:100%; font-family:inherit; outline:none;}
+.field select:focus,.field input:focus{border-color:var(--brand); box-shadow:0 0 0 3px rgba(29,78,216,.1);}
+.field input:disabled,.field select:disabled{background:#f1f5f9; color:#9ca3af; cursor:not-allowed;}
+.field .hint{font-size:11px; color:#94a3b8; line-height:1.5;}
+.wide{grid-column:1 / -1;}
+.inline2{display:flex; gap:6px;}
+.ck-line{display:flex; align-items:center; gap:6px; white-space:nowrap; font-size:12.5px;
+  color:#334155; background:#fff; border:1px solid var(--line); border-radius:7px;
+  padding:0 10px; height:34px; user-select:none; cursor:pointer;}
+.ck-line input[type="checkbox"]{width:15px; height:15px; accent-color:var(--brand);}
+/* 修改说明 V1.4.6 第 1 条：「是否考虑地线」勾选格子 —— 样式与敷设工况勾选一致，
+   加大尺寸并以主题色渲染，勾选后 √ 醒目可见 */
+.grd-chk{width:18px; height:18px; flex:0 0 auto; cursor:pointer; accent-color:var(--brand);}
+.grd-lb{font-size:13px; font-weight:600; color:#334155; white-space:nowrap;}
+/* 地线数量输入框：V1.4.8 第 1 条收窄为固定短框（覆盖 .ck-line input 的 15px 勾选框宽度规则） */
+.grd-num{width:90px; min-width:70px; flex:0 0 auto; height:24px; padding:0 8px;
+  font-size:13px; border:1px solid var(--line); border-radius:5px; background:#fff;}
+.grd-num:focus{border-color:var(--brand); box-shadow:0 0 0 3px rgba(29,78,216,.1);}
+.inline2 input.grd-num{flex:0 0 auto; width:70px; min-width:70px;}   /* V1.4.8：固定短框，覆盖 .field input 的 width:100% */
+.inline2 input{flex:1 1 auto; min-width:0;}
+.inline3{display:flex; gap:6px;}
+.inline3 input,.inline3 select{flex:1 1 0; min-width:0;}
+
+/* 工况卡片 */
+.cond{border:1px solid var(--line); border-radius:10px; margin-bottom:10px; overflow:hidden;}
+.cond.on{border-color:#bfdbfe; background:#fafcff;}
+.cond-hd{display:flex; align-items:center; gap:9px; padding:9px 11px; cursor:pointer; user-select:none;}
+.cond-hd input[type=checkbox]{width:15px; height:15px; flex:0 0 auto; cursor:pointer; accent-color:var(--brand);}
+.cond-hd .nm{font-size:13px; font-weight:600; color:#334155;}
+.cond-hd .ds{font-size:11px; color:#94a3b8; margin-left:auto; text-align:right;}
+.cond-bd{padding:0 11px 11px; display:grid; grid-template-columns:1fr 1fr; gap:9px 10px;}
+.cond-bd.hidden{display:none;}
+.cond-bd .field label{font-size:11.5px;}
+.cond-bd .field select,.cond-bd .field input{padding:6px 7px; font-size:12.5px;}
+
+.actions{margin:16px 16px 0; display:flex; gap:10px; flex-wrap:wrap;}
+button.primary{flex:1 1 150px; background:var(--brand); color:#fff; border:none; border-radius:9px;
+  padding:11px; font-size:14.5px; cursor:pointer; font-weight:600; letter-spacing:1px;}
+button.primary:hover{background:var(--brand-d);}
+button.ghost{background:#fff; color:#475569; border:1px solid var(--line); border-radius:9px;
+  padding:11px 16px; cursor:pointer; font-size:13px;}
+button.ghost:hover{border-color:#cbd5e1; background:#f8fafc;}
+button.mini{background:var(--brand-bg); color:var(--brand); border:1px solid #bfdbfe; border-radius:7px;
+  padding:6px 11px; font-size:12px; cursor:pointer; font-weight:600;}
+button.mini:hover{background:#dbeafe;}
+button.mini.danger{background:#fef2f2; color:#b91c1c; border-color:#fecaca;}
+button.mini.danger:hover{background:#fee2e2;}
+button.mini.copy{background:#eef2ff; color:#3730a3; border-color:#c7d2fe;}
+button.mini.copy:hover{background:#e0e7ff;}
+
+.card{border-radius:10px; padding:14px 16px; margin-bottom:12px;}
+.card.rec{background:linear-gradient(180deg,#eff6ff,#f8fbff); border:1px solid #bfdbfe;}
+.card.rec .model{font-size:21px; font-weight:700; color:#0f2557; letter-spacing:.5px; margin:7px 0 4px; word-break:break-all;}
+.badge{display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:600; margin:0 6px 4px 0;}
+.badge.blue{background:#dbeafe; color:#1d4ed8;}
+.badge.green{background:#d1fae5; color:#047857;}
+.badge.amber{background:#fef3c7; color:#b45309;}
+.badge.grey{background:#f1f5f9; color:#475569;}
+.kv{display:flex; flex-wrap:wrap; gap:8px 20px; font-size:13px; margin-top:8px;}
+.kv span{color:var(--sub);}
+.kv b{color:#111827;}
+
+h2.blk{font-size:14.5px; color:var(--brand-d); margin:20px 0 6px; padding-bottom:7px;
+  border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:10px;}
+h2.blk:first-child{margin-top:0;}
+.blk-tip{font-size:11.5px; color:#94a3b8; font-weight:400;}
+
+table{width:100%; border-collapse:collapse; font-size:12.5px; margin-top:8px;}
+th,td{border:1px solid var(--line); padding:6px 7px; text-align:center; white-space:nowrap;}
+th{background:#f8fafc; color:#334155; font-weight:600;}
+tbody tr:hover{background:#f8fafc;}
+tr.hit{background:var(--ok-bg) !important;}
+tr.hit td{font-weight:600;}
+tr.ctrl td{background:#fffbeb;}
+tr.bad td{color:#94a3b8;}
+.tbl-scroll{overflow-x:auto;}
+td.l{text-align:left;}
+.tag{display:inline-block; padding:1px 7px; border-radius:4px; font-size:11.5px; margin:1px 2px; white-space:nowrap;}
+.tag.ok{background:#d1fae5; color:#047857;}
+.tag.no{background:#fee2e2; color:#b91c1c;}
+.tag.na{background:#f1f5f9; color:#94a3b8;}
+.tag.grey{background:#e2e8f0; color:#475569;}
+
+.note{font-size:12px; color:var(--sub); line-height:1.75;}
+/* V1.4.8.3：载流量校正过程按所选敷设工况逐一分别显示 —— 每个工况一张分表，
+   分表小标题（（一）空气中敷设 …）带工况色条与判定/控制工况标记 */
+.trace-hd{display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  font-size:13px; font-weight:700; color:var(--brand-d); margin:14px 0 6px;
+  padding:6px 10px; background:var(--brand-bg);
+  border-left:3px solid var(--brand); border-radius:0 6px 6px 0;}
+.trace-hd:first-child{margin-top:2px;}
+.trace-hd .th-sub{font-weight:400; font-size:11.5px; color:var(--sub); margin-left:auto;}
+.note b{color:#334155;}
+.note .src{color:#94a3b8;}
+.warnbox{background:var(--warn-bg); border:1px solid #fde68a; color:var(--warn);
+  border-radius:8px; padding:9px 12px; font-size:12.5px; line-height:1.7; margin-top:8px;}
+.msg{border-radius:8px; padding:10px 14px; font-size:13px; margin:0 0 12px; display:none;}
+.msg.err{display:block; background:var(--err-bg); color:var(--err); border:1px solid #fecaca;}
+.msg.info{display:block; background:var(--brand-bg); color:var(--brand); border:1px solid #bfdbfe;}
+.msg.warn{display:block; background:#fffbeb; color:#92400e; border:1px solid #fcd34d; line-height:1.8;}
+.msg.warn b{color:#b45309;}
+.msg.warn .hc{margin-top:6px; padding-top:6px; border-top:1px dashed #fcd34d;}
+.hidden{display:none !important;}
+.foot{padding:6px 24px 30px; font-size:11.5px; color:#94a3b8; line-height:1.8;}
+
+/* 模块占位 */
+.placeholder{max-width:760px; margin:30px auto; text-align:center; padding:44px 30px;}
+.ph-ico{font-size:44px; opacity:.35;}
+.placeholder h2{font-size:19px; color:var(--brand-d); margin:14px 0 8px;}
+.placeholder p{font-size:13px; color:var(--sub); line-height:2;}
+.ph-plan{margin:22px auto 0; max-width:560px; text-align:left; background:#f8fafc; border:1px solid var(--line);
+  border-radius:10px; padding:16px 20px; font-size:12.5px; color:#475569; line-height:2;}
+
+/* ---------------- 弹窗 ---------------- */
+.modal-mask{position:fixed; inset:0; z-index:900; background:rgba(15,23,42,.55);
+  display:flex; align-items:center; justify-content:center; padding:24px;}
+.modal-mask.hidden{display:none;}
+/* V2.0.6 第 1 条：弹窗滚轮滚动隔离 —— 弹窗内滚动不带动页面，页面滚动不影响弹窗 */
+/* V2.0.8 第 3 条：滚轮隔离只作用于弹窗内部（主页面结果表格容器不得拦截页面滚动） */
+.modal-body, .modal-body .tbl-scroll{overscroll-behavior:contain;}
+.modal{background:#fff; border-radius:12px; width:min(1500px,97vw); max-height:90vh;
+  display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 60px rgba(2,8,23,.4);}
+.modal-head{padding:14px 18px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:12px;}
+.modal-head b{font-size:15px; color:var(--brand-d);}
+.modal-head .hint{font-size:11.5px; color:#94a3b8;}
+.modal-head .x{margin-left:auto; background:none; border:none; font-size:17px; color:#94a3b8; cursor:pointer;}
+.modal-head .x:hover{color:var(--brand-d);}
+/* V2.0.4：弹窗最小化（按钮位于关闭 ✕ 左侧） */
+.modal-head .x.min{font-size:18px; line-height:14px; padding:0 3px 5px;}
+.modal-head .x + .x{margin-left:10px;}
+.modal-mask.mini{background:transparent; align-items:flex-end; justify-content:flex-end;
+  padding:0 20px 20px; pointer-events:none;}
+.modal-mask.mini .modal{pointer-events:auto; width:auto !important; max-width:none; max-height:none;
+  cursor:pointer; border:1px solid var(--line); box-shadow:0 10px 30px rgba(15,23,42,.28);}
+.modal-mask.mini .modal-body, .modal-mask.mini .modal-body.cable-body,
+.modal-mask.mini .kc-tabs, .modal-mask.mini .modal-foot{display:none;}
+.modal-mask.mini .modal-head{border-bottom:none; border-radius:12px; padding:10px 14px; gap:10px;}
+.modal-mask.mini .modal-head b{font-size:13.5px;}
+.modal-mask.mini .modal-head .hint{display:none;}
+.modal-mask.mini .modal-head::after{content:"· 已最小化，点击还原"; font-size:11px; color:#94a3b8; white-space:nowrap;}
+.modal-body{padding:12px 18px; overflow:auto; flex:1 1 auto; overscroll-behavior:contain;}
+.modal-foot{padding:12px 18px; border-top:1px solid var(--line); display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+.modal-foot .spacer{flex:1 1 auto;}
+.cb-bar{display:flex; gap:18px; align-items:flex-end; flex-wrap:wrap; padding:4px 2px 10px;
+  background:#f8fafc; border:1px solid var(--line); border-radius:9px; padding:11px 14px; margin-bottom:12px;}
+.cb-bar .field{gap:3px;}
+.cb-bar input{padding:6px 8px; border:1px solid var(--line); border-radius:7px; font-size:12.5px; width:88px; outline:none;}
+.cb-bar input:focus{border-color:var(--brand);}
+.cb-bar .bar-title{font-size:12px; color:#475569; font-weight:600; padding-bottom:7px;}
+.cb-bar .hint{font-size:11px; color:#94a3b8; line-height:1.5; padding-bottom:5px; max-width:520px;}
+.base-cond{font-size:14.5px; font-weight:700; color:#0f2557; letter-spacing:.3px;}
+.add-bar{display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:0 2px 12px;}
+.add-bar input,.add-bar select{padding:7px 9px; border:1px solid var(--line); border-radius:7px; font-size:13px; outline:none; font-family:inherit;}
+.add-bar input:focus,.add-bar select:focus{border-color:var(--brand);}
+.add-bar .lbl{font-size:12px; color:#475569; font-weight:600;}
+.add-bar button{background:var(--brand); color:#fff; border:none; border-radius:7px; padding:8px 18px;
+  font-size:13px; font-weight:600; cursor:pointer;}
+.add-bar button:hover{background:var(--brand-d);}
+/* 筛选 / 批量选择栏（修改说明 V1.4.2 第 1~2 条） */
+.flt-bar{display:flex; gap:8px; align-items:center; flex-wrap:wrap; padding:9px 12px; margin:0 0 10px;
+  background:#f8fafc; border:1px solid var(--line); border-radius:9px;}
+.flt-bar .lbl{font-size:12px; color:#0f2557; font-weight:700;}
+.flt-bar .sub{font-size:12px; color:#475569; font-weight:600;}
+.flt-bar select{padding:6px 8px; border:1px solid var(--line); border-radius:7px; font-size:12.5px;
+  outline:none; font-family:inherit; background:#fff;}
+.flt-bar select:focus{border-color:var(--brand);}
+.flt-bar select.on{border-color:var(--brand); background:var(--brand-bg); color:var(--brand-d); font-weight:600;}
+.flt-bar button{background:#fff; color:var(--brand); border:1px solid #bfdbfe; border-radius:7px;
+  padding:6px 12px; font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit;}
+.flt-bar button:hover{background:var(--brand-bg);}
+.flt-bar button.act{background:var(--brand); color:#fff; border-color:var(--brand);}
+.flt-bar .sep{width:1px; height:20px; background:var(--line); margin:0 4px;}
+.flt-bar .cnt{font-size:12px; color:#64748b; margin-left:auto;}
+.flt-bar .cnt b{color:var(--brand-d);}
+.flt-bar .cnt.filtered{color:#b45309; font-weight:600;}
+.cable-tbl input[type=checkbox]{width:15px; height:15px; padding:0; border:none; accent-color:var(--brand); cursor:pointer;}
+.cable-tbl th .th-ck{display:flex; align-items:center; justify-content:center; gap:5px; white-space:nowrap;}
+.cable-tbl tr.tr-hide{display:none;}
+.cable-tbl td.empty-flt{text-align:center; color:#94a3b8; font-size:12.5px; padding:18px 8px;}
+.cable-tbl td.empty-flt b{color:#64748b;}
+.cable-tbl input{width:80px; padding:5px 6px; border:1px solid var(--line); border-radius:6px;
+  font-size:12.5px; text-align:right; font-family:inherit;}
+.cable-tbl input:focus{border-color:var(--brand); outline:none;}
+.cable-tbl input.opt{background:#fbfdfc;}
+/* V1.0.2：最高允许温度列宽收窄；「电抗」列由「电感」自动计算（只读） */
+.cable-tbl th.th-temp, .cable-tbl td.td-temp{width:52px; min-width:48px;}
+.cable-tbl td.td-temp input{width:44px; padding-left:4px; padding-right:4px;}
+.cable-tbl th.th-auto{color:#94a3b8; font-weight:500;}
+.cable-tbl td.x-cal{text-align:right; color:var(--brand-d); font-weight:600; white-space:nowrap;
+  font-variant-numeric:tabular-nums; padding:6px 9px 6px 4px;}
+.cable-tbl td.tot{color:var(--brand-d); font-weight:600;}
+/* V2.0.9：序号列（位于「计算」列之前，按当前显示顺序编号） */
+.cable-tbl th.idx, .cable-tbl td.idx{width:46px; min-width:46px; text-align:center; padding-left:4px; padding-right:4px;}
+.cable-tbl td.idx{color:#94a3b8; font-variant-numeric:tabular-nums;}
+/* 修改说明 V1.4.5 第 4 条：border-collapse:collapse 下 Chromium 对 colspan 组表头
+   （基础载流量 / 补充参数）的 sticky 吸顶会失效、随数据行翻动；
+   改用 separate + 单侧描边（右 / 下边线 + 表格左边线），保证全部表头单元格冻结 */
+.cable-tbl{border-collapse:separate; border-spacing:0; border-left:1px solid var(--line);}
+.cable-tbl th, .cable-tbl td{border-width:0; border-right:1px solid var(--line); border-bottom:1px solid var(--line);}
+.cable-tbl th{position:sticky; top:0; z-index:2;}
+.cable-tbl th.opt{background:#f2faf6; color:#0f766e;}
+/* 组表头（逐列 th 模拟合并单元格）：隐藏组内竖线，文字允许换行 */
+.cable-tbl th.grp-head{border-right:none; white-space:normal; line-height:1.4;}
+.cable-tbl th.grp-mid{border-right:none; font-size:0; padding-left:0; padding-right:0;}
+.cable-tbl th.grp-mid.grp-end{border-right:1px solid var(--line);}
+.cable-tbl td.name{text-align:left; font-weight:600; color:#0f2557; white-space:normal; min-width:180px;}
+.cable-tbl td.del button{background:none; border:none; color:#cbd5e1; font-size:15px; cursor:pointer;}
+.cable-tbl td.del button:hover{color:#b91c1c;}
+/* 修改说明 V1.4.4 第 1 条：电缆设置上方区域与表头冻结，仅电缆数据行滚动 */
+.modal-body.cable-body{display:flex; flex-direction:column; overflow:hidden; padding-bottom:0;}
+.cable-body .cb-bar, .cable-body .add-bar, .cable-body .flt-bar{flex:0 0 auto;}
+.tbl-scroll.cable-scroll{flex:1 1 auto; min-height:0; overflow:auto; border-top:1px solid var(--line);
+  overscroll-behavior:contain;}
+.cable-scroll .cable-tbl{margin-top:0;}
+.cable-scroll .cable-tbl thead th{position:sticky; z-index:3; background:#f8fafc;}
+.cable-scroll .cable-tbl thead tr:nth-child(1) th{top:0;}
+.cable-scroll .cable-tbl thead th.opt{background:#f2faf6;}
+/* 工程名称（修改说明 V1.4.4 第 2 条） */
+.proj-line{font-size:15px; font-weight:700; color:#0f2557; padding:0 0 9px; margin-bottom:11px;
+  border-bottom:1px dashed var(--line); word-break:break-all;}
+.proj-line b{color:var(--brand-d);}
+.print-only{display:none;}
+/* 打印页盒容器（buildPagedReport 打印前生成）：屏幕不显示，打印时替换正文输出 */
+#printRoot{display:none;}
+/* 轻提示（保存工程参数等操作反馈） */
+.toast{position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:1200;
+  background:#0f2557; color:#fff; padding:11px 20px; border-radius:9px; font-size:13px;
+  box-shadow:0 12px 30px rgba(2,8,23,.35); max-width:82vw; line-height:1.6; text-align:center;}
+.toast.err{background:#b91c1c;}
+.toast.hidden{display:none;}
+.empty-tip{padding:26px 10px; text-align:center; color:#94a3b8; font-size:13px; line-height:2;}
+
+@media print{
+  /* 报告版式（修改说明 V1.4.8.2）：
+     ① 彻底屏蔽浏览器自带页眉页脚（顶部时间+网页文件名、底部本地 file 文件路径）：
+        @page 边距归零 —— 浏览器自带页眉页脚只能绘制在页边距空间内，边距为 0 时
+        Chrome 不再输出任何自带页眉页脚内容，无论打印对话框「页眉和页脚」是否勾选；
+     ② 页边距改由页盒 .pg 内部 padding 提供，效果与 @page 边距等效：
+        上 20mm / 右 20mm / 下 25mm / 左 20mm（A4 纵向）；
+     ③ 页码由 buildPagedReport() 渲染在每页页盒底部正中间（当前页 / 总页数），
+        每页正文高度 = 页盒内容高自动扣除页码 DOM 所占高度（flex 布局天然实现）；
+     ④ 分页逻辑维持原约束：整篇混合内容（文字 + 表格）装填进与打印完全同尺寸的
+        页盒中做真实溢出检测，块与块之间正常留白、装不下的整块/表格行顺延下页，
+        尽量避免段落中间切断、页面排版饱满 */
+  @page{size:A4 portrait; margin:0;}
+  .left, .modal-mask, .hd-right, .blk-tip, .modbar, .mod-tools{display:none !important;}
+  header{display:none !important;}
+  body{background:#fff; margin:0; padding:0;}
+  /* 打印正文只有页盒 #printRoot：应用界面容器整体隐藏（避免残留占位高度把页盒顶出页面） */
+  .wrap{display:none !important;}
+  p{orphans:3; widows:3;}
+  h2.blk{break-after:avoid;} table{break-inside:auto;} tr{break-inside:avoid;}
+  /* 表格完整显示：允许换行收缩、缩小字号与内边距，保证各表全部落入页宽 */
+  th,td{white-space:normal !important; padding:4px 4px; font-size:10.5px; overflow-wrap:break-word;}
+  table{table-layout:auto;}
+  .tbl-scroll{overflow:visible !important; max-height:none !important;}
+  /* 修改说明 V1.4.1 第 6 条：以下内容屏幕保留、打印报告时不打印 */
+  #condNote, #traceNote, #candNote, #srcHead, #srcNote, #footNote, #initTip, .p-hide{display:none !important;}
+  /* 报告版式：隐藏「选型结果」标题与工程名称行 */
+  .right .panel-hd{display:none !important;}
+  #projLine{display:none !important;}
+  /* 打印正文以页盒形式输出：原始结果区与页顶浮动标题隐藏（标题已克隆进首页页盒） */
+  #result{display:none !important;}
+  #printTitle{display:none !important;}
+  #printRoot{display:block !important;}
+  /* 页顶标题两行：项目名称（大）＋ 报告名（略小） */
+  .print-title{color:#0f172a; text-align:center; margin:0 0 8px; padding:0 0 10px;
+    border-bottom:2px solid #0f172a;}
+  .print-title .t-proj{font-size:21px; font-weight:700; line-height:1.4;}
+  .print-title .t-sub{font-size:16px; font-weight:600; line-height:1.5; margin-top:2px;}
+  /* 页盒：整张 A4 纸（宽由 body 限定 210mm），内部 padding 即页边距
+     （上 20 / 左右 20 / 下 25mm），height 留 0.5mm 圆整余量防溢出空白页。
+     flex 布局：正文区自动占满「内容高 − 页码行高」，即每页正文高度
+     预先扣掉了底部居中页码 DOM 所占高度；页码贴在页盒（纸张）底部 */
+  .pg{display:flex; flex-direction:column; box-sizing:border-box; height:296.5mm;
+    padding:20mm 20mm 25mm 20mm;
+    break-after:page; page-break-after:always;}
+  .pg:last-child{break-after:auto; page-break-after:auto;}
+  .pg .pg-body{flex:1 1 auto; min-height:0; overflow:hidden;}
+  .pg .pg-foot{flex:0 0 auto; text-align:center; font-size:11px; color:#334155;
+    padding:4px 1mm 0 1mm; line-height:1.4;}   /* V1.4.8.2：页码回到页盒底部正中间 */
+  .toast{display:none !important;}
+}
+/* ---------------- 模块二 · 高压电缆选型（V2.0.1） ---------------- */
+.grid.hp{grid-template-columns:repeat(2, minmax(0,1fr));}
+.grid.hp .field.wide{grid-column:1 / -1;}
+.hgrp-bar{display:flex; align-items:center; gap:10px; margin:10px 0 2px; flex-wrap:wrap;}
+.hgrp-bar .hint, .hgrp-hd .hint{font-size:11px; color:#94a3b8; line-height:1.5;}
+.hgrp{border:1px solid var(--line); border-radius:12px; margin:10px 0 14px; background:#fff; overflow:hidden;}
+.hgrp-hd{display:flex; align-items:center; gap:9px; padding:8px 12px; background:#f8fafc;
+  border-bottom:1px solid var(--line); flex-wrap:wrap;}
+.hgrp-hd .gname{width:190px; padding:5px 9px; border:1px solid var(--line); border-radius:8px;
+  background:#fff; font-size:13px; font-weight:600; color:var(--brand);}
+.hgrp-hd .sp{flex:1 1 auto;}
+/* V2.0.5 第 1 条：列宽固定 —— table-layout:fixed + <colgroup> 百分比列宽，
+   切换敷设方式（电缆净距下拉选项文字长短不同）时表格宽度与各列宽度均不变 */
+.h-tbl{margin:0; table-layout:fixed;}
+.h-tbl th{font-size:11.5px; padding:5px 4px; white-space:normal; word-break:break-word;}
+.h-tbl td{padding:5px 4px;}
+/* 界面微调 ①：输入框 / 下拉框铺满单元格，宽度随列宽自适应 */
+.h-tbl input{padding:4px 6px; border:1px solid var(--line); border-radius:7px; font-size:12.5px;
+  width:100%; min-width:0; text-align:center;}   /* V2.0.5 第 1 条：固定列宽后不再需要 min-width 兜底 */
+.h-tbl select{padding:4px 6px; border:1px solid var(--line); border-radius:7px; font-size:12.5px;
+  width:100%;}
+/* V2.0.6 第 3 条：电缆净距下拉框文字居中（含展开后的选项列表） */
+.h-tbl select.h-gap-sel{text-align:center; text-align-last:center;}
+.h-tbl select.h-gap-sel option{text-align:center;}
+/* V1.0.2 修订：灰色提示（灰色为提示值，并非已填写的默认值） */
+.h-tbl input::placeholder{color:#94a3b8; opacity:1;}
+.h-tbl .cus-wrap{display:flex; align-items:center; gap:4px;}
+.h-tbl .cus-wrap input{flex:1 1 auto; min-width:0;}
+.h-tbl .cus-wrap button{flex:0 0 auto;}
+.h-tbl td.del{width:46px;}
+.h-tbl td.del button{background:#fef2f2; color:#b91c1c; border:1px solid #fecaca; border-radius:7px;
+  padding:4px 8px; font-size:12px; cursor:pointer;}
+.h-tbl td.del button:hover{background:#fee2e2;}
+/* V1.0.2：行内插入（在某行前 / 后新增一行）与删除 */
+.h-tbl td.rowops{width:118px; white-space:nowrap;}
+.h-tbl td.rowops button{border-radius:6px; padding:3px 5px; font-size:12px; cursor:pointer;
+  background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; margin:0 1px;}
+.h-tbl td.rowops button:hover{background:#dbeafe;}
+.h-tbl td.rowops button.dl{background:#fef2f2; color:#b91c1c; border-color:#fecaca;}
+.h-tbl td.rowops button.dl:hover{background:#fee2e2;}
+#hResult h3.gh{font-size:13.5px; color:#334155; margin:12px 0 0; font-weight:700;}
+#hResult .hres-meta{font-size:12.5px; color:var(--sub); line-height:1.9; margin-top:6px;}
+.h-badge{display:inline-block; background:var(--brand-bg); color:var(--brand); border-radius:6px;
+  padding:1px 8px; font-size:11.5px; margin-right:6px;}
+/* ---------------- V2.0.1 第 1 条：模块二整页改为上下布置 ----------------
+   .wrap 默认 flex 横向（.left 固定 392px / .right 自适应），现改为纵向堆叠：
+   输入参数横向占满上方，选型结果横向占满下方 */
+#mod_m2, #mod_m3{flex-direction:column; align-items:stretch;}
+#mod_m2 > .panel.left, #mod_m3 > .panel.left{flex:1 1 auto; max-width:none; width:100%;}
+#mod_m2 > .panel.right, #mod_m3 > .panel.right{flex:1 1 auto; min-width:0; width:100%;}
+/* 面板改为横向铺满后，通用参数字段按可用宽度自动分列（窄屏自动降为 2 列） */
+#mod_m2 .grid.hp{grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));}
+/* V2.0.7 第 3 条：通用参数区「电压降允许值说明」改用小字（同「添加分组」后提示文字的
+   字号 / 颜色：11px、#94a3b8），V2.0.6 的蓝底条注样式不再使用 */
+.gp-note{margin:10px 0 0; font-size:11px; color:#94a3b8; line-height:1.5;}
+.gp-note b{color:#94a3b8; font-weight:600;}
+.gp-note em{font-style:normal; font-weight:600; color:#94a3b8;}
+/* 新增「三、热稳定及压降计算结果」中代入数值的计算过程列：允许换行、左对齐 */
+#hResult td.expr{white-space:normal; text-align:left; font-size:11.5px; line-height:1.6; min-width:240px;}
+/* ---------------- 系数查询弹窗（V2.0.2） ---------------- */
+.kc-h4{font-size:13px; color:var(--brand); margin:16px 0 4px; font-weight:700;}
+.kc-body > .kc-h4:first-child{margin-top:0;}
+.kc-note{font-size:12px; color:var(--sub); margin:2px 0 8px; line-height:1.7;}
+.kc-tbl td{white-space:normal; font-size:12px; padding:5px 7px;}
+.kc-tbl th{font-size:12px; padding:5px 7px;}
+.kc-tbl td.kc-lbl{font-weight:600; color:#334155;}
+.kc-tabs{display:flex; gap:8px; padding:12px 18px 0; border-bottom:1px solid var(--line); background:#f8fafc;}
+.kc-tabs .kc-tab{background:#fff; border:1px solid var(--line); border-radius:10px 10px 0 0; border-bottom:none;
+  padding:9px 18px; font-size:13px; cursor:pointer; color:#475569; font-family:inherit; position:relative; top:1px;}
+.kc-tabs .kc-tab:hover{background:#f1f5f9;}
+.kc-tabs .kc-tab.on{background:#fff; color:var(--brand); font-weight:600; box-shadow:0 -3px 0 var(--brand) inset;}
+.kc-tabs .kc-tab .pill{font-size:10.5px; background:#f1f5f9; color:#64748b; border-radius:8px; padding:1px 7px; margin-left:6px;}
+.kc-tabs .kc-tab.on .pill{background:var(--brand-bg); color:var(--brand);}
+.kc-cols{display:grid; grid-template-columns:1fr 1fr; gap:0 20px;}
+@media (max-width:860px){ .kc-cols{grid-template-columns:1fr;} }
+/* 界面微调 ②：模块二「开始计算 / 恢复默认」收窄为等宽 160px，两按钮整体居中
+   （primary 原为 flex:1 撑满整行，ghost 宽度随文字，此处统一覆盖） */
+#mod_m2 .actions, #mod_m3 .actions{justify-content:center;}
+#mod_m2 .actions > button, #mod_m3 .actions > button{flex:0 0 160px; width:160px; padding:10px 0; line-height:20px;
+  text-align:center;}
+
+.hd-right { flex-wrap:wrap; gap:8px; }
+.panel { scroll-margin-top:calc(var(--hdH, 68px) + var(--mbH, 55px) + 60px); }
+#emptyHV { color:#854b00; font-weight:600; }
+#emptyHV:not([hidden]) + #hasHV { display:none; }
+.hd-btn { font-family:inherit; font-weight:500; }
+.hd-btn.print { color:#123454; background:white; }
+.hd-btn.print:hover { background:#e0f2fe; }
+.hd-btn.group-start { margin-left:12px; }
+button:focus-visible { outline:3px solid #56afff; outline-offset:2px; }
+.mod-tools .mt-tip strong { color:#234c8c; margin-right:10px; }
+@media screen and (max-width:1100px) {
+  .wrap { margin:0 12px; padding:12px; gap:12px; }
+  .modbar { padding-left:12px; }
+  .left { flex:0 0 358px; }
+  .right { flex:1 1 480px; min-width:0; }
+}
+@media screen and (max-width:920px) {
+  header { padding:10px 14px; gap:10px; }
+  .hd-right { gap:4px; }
+  .hd-btn { padding:7px 8px; }
+  .hd-btn.group-start { margin-left:0; }
+  .modbar button { padding:10px 8px; }
+  .left, .right { flex-basis:100%; max-width:100%; }
+}
+
+.setup { padding:8px 10px; color:#50647e; font-size:13px; }
+.setup h3 { margin-bottom:6px; font-size:18px; color:#142f53; }
+.load-summary, .condition-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:14px 0 20px; }
+.load-summary div { background:#f3f7fc; border-radius:8px; padding:12px 16px; }
+.load-summary dd { font-size:17px; font-weight:600; color:#173f76; overflow-wrap:anywhere; }
+.setup-row { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.setup-row .primary { flex:0 0 auto; padding:10px 32px; }
+.setup .text-btn { color:#215bbd; background:none; font:inherit; border:0; cursor:pointer; }
+.setup .text-btn:hover { text-decoration:underline; }
+.condition-choices button { background:white; border:1px solid #c9d6e4; border-radius:8px; padding:12px; cursor:pointer; font:inherit; text-align:left; color:#31445a; }
+.condition-choices button::before { display:inline-block; content:""; vertical-align:middle; width:16px; height:16px; margin-right:8px; border:1px solid #adc0d4; border-radius:4px; line-height:16px; text-align:center; }
+.condition-choices button[aria-pressed="true"]::before { content:"✓"; background:var(--brand); color:white; border-color:var(--brand); }
+.condition-choices button[aria-pressed="true"], .condition-choices button:hover { color:var(--brand); border-color:#719df0; background:#f3f8ff; }
+.setup details { border-top:1px solid var(--line); padding-top:14px; margin-top:20px; }
+.setup summary { cursor:pointer; }
+.setup details p { margin-top:6px; }
+#condBox { scroll-margin-top:calc(var(--hdH, 68px) + var(--mbH, 55px) + 70px); }
+@media screen {
+  .wrap #condTable :is(th,td) { padding:6px 5px; }
+  .wrap .hint, .wrap .blk-tip { color:#566d87; }
+  .hgrp { overflow-x:auto; }
+}

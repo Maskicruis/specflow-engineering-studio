@@ -66,12 +66,15 @@ app.whenReady().then(async () => {
   try {
     await win.loadURL(base);
     await run("showPage('tools')");
-    await wait('document.querySelectorAll("[data-tool-card]").length===5');
+    await wait('document.querySelectorAll("[data-tool-card]").length===6');
     await capture('catalog');
+    await click('[data-tool-filter="electrical"]');
+    assert.equal(await run('document.querySelectorAll("[data-tool-card]:not([hidden])").length'),1);
+    assert.equal(await run('document.querySelector("[data-tool-card]:not([hidden]) [data-tool-launch]").dataset.toolLaunch'),'electrical');
     await click('[data-tool-filter="structure"]');
     assert.equal(await run('document.querySelectorAll("[data-tool-card]:not([hidden])").length'),1);
     await run("window.open=url=>{window.lastTestTool=url;return {}};true");
-    for (const [letter,id] of [['f','foundation-quantities'],['e','site-indicators']]) {
+    for (const [letter,id] of [['f','foundation-quantities'],['e','site-indicators'],['d','electrical']]) {
       await run(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'${letter}',ctrlKey:true,altKey:true,bubbles:true}))`);
       assert.equal(await run('window.lastTestTool'),'/tools/'+id);
     }

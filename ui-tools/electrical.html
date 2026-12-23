@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>电气计算助手 · SpecFlow</title>
+  <link rel="icon" href="/brand/specflow-mark.svg">
+  <link rel="stylesheet" href="/tool-assets/electrical.css">
+</head>
+<body>
+<div class="toast hidden" role="status" id="toast"></div>
+<div class="print-only print-title" id="printTitle"></div>
+<header>
+  <div class="hd-left">
+    <div class="hd-mark"><img alt="" src="/brand/specflow-mark.svg"></div>
+    <div>
+      <div class="hd-co">SPECFLOW &nbsp; / &nbsp; 电气</div>
+      <h1 class="hd-title">电气计算助手</h1>
+    </div>
+  </div>
+  <div class="hd-right">
+    <button class="hd-btn" data-click="openKC">系数查询</button>
+    <button class="hd-btn" data-click="openWx">环境查询</button>
+    <button class="hd-btn group-start" data-click="openProject">打开工程</button>
+    <button class="hd-btn" data-click="saveProject">保存工程</button>
+    <button class="hd-btn print" data-click="printReport">打印报告</button>
+    <input type="file" accept=".hnlt,.html,.htm" id="projectFile" hidden>
+  </div>
+</header>
+<!-- ================= 模块页签 ================= -->
+<div class="modbar" id="modBar"></div>
+
+<!-- ================= 模块一 ================= -->
+<div class="wrap" id="mod_m1">
+  <div class="mod-tools">
+    <span class="mt-tip"><strong>V1.0.4</strong>请结合项目资料复核输入参数、适用标准和计算结果。</span>
+    <button class="hd-btn dark" data-click="openCable">⚙ 电缆设置</button>
+  </div>
+  <div class="panel left">
+    <div class="panel-hd"><h2>输入参数 · 风机箱变间电缆</h2></div>
+    <div class="panel-bd">
+
+      <div class="grid">
+        <div class="field wide">
+          <label>工程名称（选填）</label>
+          <input type="text" id="projName" value="" placeholder="填写后显示在报告中">
+        </div>
+      </div>
+
+      <h3 class="sec">一、负荷参数</h3>
+      <div class="lp">
+        <div class="field f-power">
+          <label>单台设备容量</label>
+          <div class="inline2">
+            <input type="number" id="power" value="" min="0" step="any" placeholder="请输入单台设备容量">
+            <select id="punit"><option value="kW">kW</option><option value="MW">MW</option></select>
+          </div>
+        </div>
+        <div class="field f-volt">
+          <label>电压等级</label>
+          <select id="volt">
+            <option value="1.14" selected>1.14 kV</option>
+          </select>
+        </div>
+        <div class="field f-s">
+          <label>数量(台)</label>
+          <input type="number" id="qty" value="1" min="1" step="1">
+        </div>
+        <div class="field f-s">
+          <label>功率因数</label>
+          <input type="number" id="cosphi" value="1" min="0.5" max="1" step="0.01">
+        </div>
+        <div class="field f-len">
+          <label>单根电缆长度(m)</label>
+          <input type="number" id="cableLen" value="" min="0" step="any" placeholder="选填">
+        </div>
+        <div class="field f-grd">
+          <label>地线（3 芯电缆另计）</label>
+          <div class="inline2">
+            <label class="ck-line"><span class="grd-lb">是否考虑地线：</span><input type="checkbox" id="grdOn" class="grd-chk"></label>
+            <label class="ck-line"><input type="number" id="grdN" class="grd-num" value="1" min="0" step="1" disabled title="勾选「是否考虑地线」后可编辑"><span class="grd-lb">根</span></label>
+          </div>
+        </div>
+        <span class="hint">勾选后 3 芯电缆的采用根数按（相线根数＋地线数量，默认 1 根）显示并计入经济比选，地线不参与载流量计算；4 芯 / 单芯电缆不另计地线。</span>
+      </div>
+
+      <h3 class="sec">二、环境条件</h3>
+      <div class="grid">
+        <div class="field">
+          <label>空气环境温度（℃）</label>
+          <input type="number" id="tAir" value="30" step="1">
+        </div>
+        <div class="field">
+          <label>土壤环境温度（℃）</label>
+          <input type="number" id="tSoil" value="20" step="1">
+        </div>
+        <div class="field wide">
+          <label>土壤热阻系数（K·m/W）</label>
+          <select id="rho">
+            <option value="0.5">0.5（土壤非常潮湿）</option>
+            <option value="0.7">0.7（土壤很潮湿，经常下雨）</option>
+            <option value="1.0">1.0（土壤潮湿，规律性下雨）</option>
+            <option value="1.5">1.5（土壤较干燥，雨量不大）</option>
+            <option value="2.0" selected>2.0（土壤干燥，少雨-推荐）</option>
+            <option value="2.5">2.5（土壤很干燥）</option>
+            <option value="3.0">3.0（土壤非常干燥，多石地层）</option>
+          </select>
+          <span class="hint" id="rhoHint"></span>
+        </div>
+      </div>
+
+      <h3 class="sec">三、敷设工况（可多选，逐一校验后取最严苛）</h3>
+      <div id="condBox"></div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" data-click="run">开始选型</button>
+      <button class="ghost" data-click="resetInputs">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="panel right">
+    <div class="panel-hd">
+      <h2>选型结果</h2>
+      <span class="blk-tip" id="hdTip"></span>
+    </div>
+    <div class="panel-bd">
+      <div class="msg" id="errMsg"></div>
+      <div id="result" class="hidden">
+        <div class="proj-line hidden" id="projLine"></div>
+        <div class="msg warn hidden" id="warnMsg"></div>
+        <div class="card rec">
+          <span class="badge blue">推荐方案</span><span class="badge green" id="recN"></span>
+          <span class="badge amber" id="recCtrl"></span><span class="badge grey" id="recMat"></span>
+          <div class="model" id="recModel">—</div>
+          <div class="kv" id="recKv"></div>
+        </div>
+
+        <h2 class="blk">一、各敷设工况校核 <span class="blk-tip">同一规格电缆须同时满足全部所选工况</span></h2>
+        <div class="tbl-scroll"><table id="condTable"><thead></thead><tbody></tbody></table></div>
+        <div class="note" id="condNote" style="margin-top:8px;"></div>
+
+        <h2 class="blk">二、载流量校正过程 <span class="blk-tip">I<sub>xu</sub> = I<sub>b</sub> × K<sub>z</sub>（综合校正系数 K<sub>z</sub> = 实际参与的 K<sub>t</sub> / K<sub>b</sub> / K<sub>c</sub> 之积），按所选敷设工况逐一列出</span></h2>
+        <div id="traceWrap"></div>
+        <div class="note" id="traceNote" style="margin-top:8px;"></div>
+
+        <h2 class="blk">三、电缆候选与技术经济比选 <span class="blk-tip" id="altTip"></span></h2>
+        <div class="tbl-scroll"><table id="candTable"><thead></thead><tbody></tbody></table></div>
+        <div class="note" id="candNote" style="margin-top:8px;"></div>
+
+        <h2 class="blk" id="srcHead">四、数据来源与假定</h2>
+        <div class="note" id="srcNote"></div>
+      </div>
+      <div class="note" id="initTip">
+        <div class="setup">
+          <h3>准备选型</h3>
+          <p>输入负荷，选择需要同时满足的工况。各项间距和校正系数可在输入区调整。</p>
+          <dl class="load-summary">
+            <div><dt>单台设备容量</dt><dd id="loadSummary"></dd></div>
+            <div><dt>参与计算的电缆</dt><dd id="cableSummary"></dd></div>
+          </dl>
+          <div class="setup-row"><b>敷设工况（多选）</b><button class="text-btn" data-click="viewConditions">调整参数 ↓</button></div>
+          <div class="condition-choices" id="quickConds"></div>
+          <div class="setup-row">
+            <button class="text-btn" data-click="openWx">按城市查询环境条件</button>
+            <button class="primary" data-click="run">开始选型</button>
+          </div>
+          <details>
+            <summary>如何比较方案</summary>
+            <p>对同一规格电缆逐项校验所选工况的载流量。录入单价后可按造价比选，未录价格时按根数、截面排序。</p>
+            <p>在「电缆设置」中勾选参与计算的规格，可导出 Excel 模板，填写载流量和单价后批量导入。</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 模块二 · 高压电缆选型（修改说明 V2.0.1） ================= -->
+<div class="wrap hidden" id="mod_m2">
+  <div class="mod-tools">
+    <span class="mt-tip"><strong>V1.0.4</strong><span id="emptyHV">请先在「电缆设置」添加或导入高压电缆参数，勾选参与计算的规格并保存。</span><span id="hasHV">请结合项目资料复核输入参数、适用标准和计算结果。</span></span>
+    <button class="hd-btn dark" data-click="openCable">⚙ 电缆设置</button>
+  </div>
+  <div class="panel left">
+    <div class="panel-hd"><h2>输入参数 · 高压电缆</h2></div>
+    <div class="panel-bd">
+
+      <div class="grid">
+        <div class="field wide">
+          <label>工程名称（选填）</label>
+          <input type="text" id="hProjName" value="" placeholder="填写后显示在报告中">
+        </div>
+      </div>
+
+      <h3 class="sec">一、通用参数</h3>
+      <div class="grid hp">
+        <div class="field">
+          <label>编号代码</label>
+          <input type="text" id="hCode" value="" placeholder="如 F">
+        </div>
+        <div class="field">
+          <label>电压等级</label>
+          <select id="hVolt" data-change="onHVoltChange">
+            <option value="10">10 kV</option>
+            <option value="35" selected>35 kV</option>
+            <option value="110">110 kV</option>
+            <option value="220">220 kV</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>功率因数</label>
+          <input type="number" id="hCosphi" value="1" min="0.5" max="1" step="0.01">
+        </div>
+        <div class="field">
+          <label>短路电流值（A）</label>
+          <input type="number" id="hIk" value="" min="0" step="any" placeholder="如 20000">
+        </div>
+        <div class="field">
+          <label>短路时间（s）</label>
+          <input type="number" id="hTk" value="0.15" min="0" step="any">
+        </div>
+        <div class="field">
+          <label>空气环境温度（℃）</label>
+          <input type="number" id="hTAir" value="40" step="1">
+        </div>
+        <div class="field">
+          <label>土壤环境温度（℃）</label>
+          <input type="number" id="hTSoil" value="25" step="1">
+        </div>
+        <div class="field">
+          <label>土壤热阻系数（K·m/W）</label>
+          <select id="hRho">
+            <option value="0.8">0.8（土壤很潮湿，经常下雨）</option>
+            <option value="1.2">1.2（土壤潮湿，规律性下雨）</option>
+            <option value="1.5" selected>1.5（土壤较干燥，雨量不大）</option>
+            <option value="2.0">2.0（土壤干燥，少雨）</option>
+            <option value="3.0">3.0（多石地层，非常干燥）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>电压降允许值（%）</label>
+          <input type="number" id="hDuLim" value="" min="0" step="0.1" placeholder="留空按默认分档">
+        </div>
+        <div class="field">
+          <label>推荐方式</label>
+          <label class="ck-line"><span>优先选用单根电缆：</span><input type="checkbox" id="hPrefSingle" checked
+            title="勾选：在满足载流量、热稳定与电压降的电缆中优先推荐 1 根三芯电缆，不满足再依次推荐 2 根、3 根……（同根数按经济性排序）；不勾选：直接按经济性推荐"></label>
+        </div>
+      </div>
+
+      <div class="gp-note">
+        <b>电压降允许值说明：</b>「电压降允许值（%）」<em>留空</em>时按电压等级自动分档判定 ——
+        <em>35 kV 及以上不超过 10%</em>，<em>20 kV 及以下不超过 7%</em>；
+        <em>填写数值</em>时，按所填数值直接判定（结果表「允许值」列会标注「输入」）。
+        线路电压降超过允许值即判定为<em>不满足</em>，并在选型结果中标注提示。
+      </div>
+
+      <h3 class="sec">二、线路分组</h3>
+      <div class="hgrp-bar">
+        <button class="mini" data-click="addHGroup">＋ 添加分组</button>
+        <button class="mini" data-click="exportHGroups" title="把当前全部分组的线路段导出为 Excel 模板（分组 / 起点 / 终点 / 容量 / 长度 / 并联敷设根数 M / 敷设方式 / 电缆净距），可离线批量填写后导入">⬇ 导出 Excel</button>
+        <button class="mini" data-click="chooseSheet" data-p0="hGrpFile" title="从 Excel 导入线路段：导入前可选择「追加为新的分组」或「覆盖全部分组」">⬆ 导入 Excel</button>
+        <input type="file" id="hGrpFile" accept=".xlsx,.csv" style="display:none">
+        <span class="hint">每组一张表，表头名称可修改；表内用「＋ 添加线路」逐段录入起点 / 终点 / 容量 / 长度 / 并联敷设根数（仅用于取 K<sub>c</sub>）/ 敷设方式 / 电缆净距；每行「＋↑ / ＋↓」可在该行上 / 下方插入一行</span>
+      </div>
+      <div id="hGroups"></div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" data-click="runH">开始计算</button>
+      <button class="ghost" data-click="resetH">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="panel right">
+    <div class="panel-hd">
+      <h2>选型结果</h2>
+      <span class="blk-tip" id="hHdTip"></span>
+    </div>
+    <div class="panel-bd">
+      <div class="msg" id="hErrMsg"></div>
+      <div id="hResult" class="hidden"></div>
+      <div class="note" id="hInitTip">
+        <b>使用说明：</b>① 填写<b>编号代码</b>（如 F）、<b>电压等级</b>、<b>短路电流值</b>与<b>短路时间</b>等通用参数；
+        ② 用「<b>＋ 添加分组</b>」建立线路分组（如集电线路第 1 组），每组内逐段录入起点 / 终点 / 容量(MW) / 电缆长度 /
+        <b>并联敷设根数 M</b>（该值只用于查取并联敷设校正系数 K<sub>c</sub>，<b>不代表本回路实际电缆根数</b>，实际根数 N 由计算得出），
+        并选择该段的<b>敷设方式</b>与<b>电缆净距</b>；起点 / 终点填<b>数字</b>时自动加编号代码前缀（如代码 F、起点 1 → F1），
+        填<b>文字</b>（如「升压站」「#1 箱变」）时按录入内容直接显示；<br>
+        线路分组支持 <b>Excel 批量录入</b>：点「<b>⬇ 导出 Excel</b>」取得模板（分组 / 起点 / 终点 / 容量(MW) /
+        电缆长度(m) / 并联敷设根数 M / 敷设方式 / 电缆净距），离线填好后用「<b>⬆ 导入 Excel</b>」导入，
+        导入时可选择<b>追加为新的分组</b>或<b>覆盖全部分组</b>（同名分组自动合并）；
+        ③ 点击「<b>开始计算</b>」，工具按 GB 50217-2018 附录 D 逐段计算温度校正 K<sub>t</sub>、土壤热阻校正 K<sub>b</sub>、并联敷设校正 K<sub>c</sub>，
+        推荐<b>根数×（电缆型号）</b>，并给出<b>热稳定最小截面</b>与<b>电压降</b>、<b>经济性比选</b>；
+        ④ 电缆型号与载流量在本模块「<b>⚙ 电缆设置</b>」中维护（与模块一数据相互独立）。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 模块三 · 无功补偿计算（V1.0 新增） ================= -->
+<div class="wrap hidden" id="mod_m3">
+  <div class="mod-tools">
+    <span class="mt-tip"><strong>V1.0.4</strong>请结合项目资料复核输入参数、适用标准和计算结果。</span>
+    <button class="hd-btn dark" data-click="openCable">⚙ 电缆设置</button>
+  </div>
+  <div class="panel left">
+    <div class="panel-hd"><h2>输入参数 · 无功补偿</h2></div>
+    <div class="panel-bd">
+
+      <div class="grid">
+        <div class="field wide">
+          <label>工程名称（选填）</label>
+          <input type="text" id="qProjName" value="" placeholder="填写后显示在报告中">
+        </div>
+      </div>
+
+      <h3 class="sec">一、计算类别</h3>
+      <div class="hgrp-bar">
+        <span class="hint">按「箱变 / 集电线路 / 主变 / 送出线路」四类分别计算，四类默认全部显示；每个类别可添加任意行（如同一风电场有多种型号箱变），也可整类删除后再恢复；未填写完整的行不参与计算，全部留空亦允许；每行「＋↑ / ＋↓」可在该行上 / 下方插入一行</span>
+      </div>
+      <div id="qKinds"></div>
+      <div class="hgrp-bar" id="qKindBar"></div>
+
+      <h3 class="sec">二、结论参数</h3>
+      <div class="grid hp">
+        <div class="field">
+          <label>配置裕量（%，选填）</label>
+          <input type="number" id="qMargin" value="0" min="0" step="1"
+            data-input="setMargin" data-p0="@value"
+            title="仅用于结论区给出「建议配置容量」；填 0 时建议容量即等于补偿总量">
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" data-click="runQ">开始计算</button>
+      <button class="ghost" data-click="resetQ">恢复默认</button>
+    </div>
+  </div>
+
+  <div class="panel right">
+    <div class="panel-hd">
+      <h2>计算结果</h2>
+      <span class="blk-tip" id="qHdTip"></span>
+    </div>
+    <div class="panel-bd">
+      <div class="msg" id="qErrMsg"></div>
+      <div id="qResult" class="hidden"></div>
+      <div class="note" id="qInitTip">
+        <b>使用说明：</b>① 按「<b>箱变 / 集电线路 / 主变 / 送出线路</b>」四个类别分别录入数据，四类默认全部显示，
+        不需要的类别可点「<b>删除类别</b>」移除（之后可在下方按钮恢复）；每个类别内可点「<b>＋ 添加行</b>」增加任意多行
+        （如同一风电场有 3 种型号箱变，就添加 3 行分别计算）；未填写完整的行自动跳过，全部留空亦允许；
+        ② <b>箱变</b>：每行填「功率(kW)、箱变容量(kVA)、阻抗电压(%)、励磁电流(%)、数量(台)、高压侧电压(kV)」；
+        ③ <b>集电线路</b>：每行一段线路（一回），依次填「<b>起点、终点、容量(MW)、长度(km)</b>」，
+        再选<b>线路型号</b> —— 下拉中列出本模块「⚙ 电缆设置」里勾选了「<b>计算</b>」的电缆
+        （模块三与模块二<b>共用同一电缆库</b>：型号与参数双向同步；但「计算」勾选与筛选相互独立），
+        选中后自动填充<b>单位长度电抗(mH/km)</b>与<b>单位长度电容(μF/km)</b>，两项均可手动修改；
+        <b>架空线</b>请在型号下拉中选择「<b>自定义</b>」，型号改为手填，电抗 / 电容手动填写；<br>
+        也可点「<b>⤓ 从模块二复制</b>」把模块二「线路分组」的起点 / 终点 / 容量 / 长度一键复制过来
+        （长度按 m → km 换算），并自动带出模块二计算结果中的线路型号与其电抗 / 电容；模块二未计算或
+        该段无推荐电缆时，只复制几何数据并说明原因，线路型号由本表手动选择；复制后各项仍可继续编辑；
+        ④ <b>主变</b>：每行填「容量(MVA)、高压侧电压(kV)、阻抗电压(%)、励磁电流(%)、数量(台)」；
+        ⑤ <b>送出线路</b>：每行一条回路，填「输送功率(MW)、长度(km)、线路型号、单位长度电感(mH/km)、单位长度电容(μF/km)」，
+        回路数通过添加行数体现；送出线路按其感性无功与充电功率的<b>一半</b>计入补偿（GB/T 19963-2011 第 7.2 条）；
+        ⑥ <b>电压</b>（箱变 / 主变「高压侧电压」、集电线路 / 送出线路「电压」）不再预置默认值，
+        仅以灰色提示给出常见值（36.75 / 115），须手动填写，该类别的数据才参与计算；
+        ⑦ 点击「<b>开始计算</b>」输出各分类明细与无功补偿容量汇总，可「<b>打印报告</b>」或「<b>保存工程参数</b>」。
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="foot" id="footNote">
+  <b>免责声明：</b>本工具为辅助选型计算软件，输出结果仅供设计参考，最终选型应结合工程实际（土壤实测热阻、护层接地方式、回流线配置、负荷发展裕度等）并由注册电气工程师审定。电缆载流量与价格数据请务必核对来源可靠性；不同厂家、不同结构（金属套型式、敷设间距、回路数）的电缆载流量存在差异，重要工程应以电缆厂家的核实性计算为准。
+</div>
+
+<!-- ================= 电缆设置弹窗 ================= -->
+<div class="modal-mask hidden" id="cableModal">
+  <div class="modal">
+    <div class="modal-head" data-click="restoreMin" data-p0="cableModal">
+      <b>电缆设置 · 模块一（1.8/3kV）</b>
+      <span class="hint">载流量单位 A · 单价单位 元/m · 总价 = 材料单价 + 安装单价（自动计算）· 同一型号的铜芯 / 铝芯分别建行，无对应数据可留空</span>
+      <button class="x min" title="最小化为悬浮条" data-click="toggleMin" data-p0="cableModal">—</button>
+      <button class="x" title="关闭" data-click="closeCable">✕</button>
+    </div>
+    <div class="modal-body cable-body">
+      <div class="cb-bar">
+        <span class="bar-title">基准条件</span>
+        <span class="base-cond">基准条件：空气环境 30℃，土壤环境 20℃，热阻系数 2.5 K·m/W</span>
+      </div>
+      <div class="add-bar">
+        <span class="lbl">添加电缆：</span>
+        <span class="lbl">型号</span>
+        <select id="addType" data-change="onAddTypeChange">
+          <option value="ZC-YJV22" selected>ZC-YJV22（铜芯）</option>
+          <option value="ZC-YJY23">ZC-YJY23（铜芯）</option>
+          <option value="ZC-YJLV22">ZC-YJLV22（铝芯）</option>
+          <option value="ZC-YJLY23">ZC-YJLY23（铝芯）</option>
+        </select>
+        <input id="addTypeCustom" class="hidden" placeholder="手动输入型号，含 L 视为铝芯" style="width:186px;">
+        <span class="lbl">电压等级</span>
+        <select id="addVolt" class="hidden" style="width:104px;"></select>
+        <input id="addVoltFix" value="1.8/3kV" disabled style="width:84px;">
+        <span class="lbl">芯数</span>
+        <select id="addCore"><option value="3" selected>3</option><option value="4">4</option><option value="1">1</option></select>
+        <span class="lbl">标称截面（mm²）</span>
+        <select id="addSec"></select>
+        <button data-click="addCable">＋ 添加</button>
+      </div>
+      <div class="flt-bar">
+        <span class="lbl">筛选</span>
+        <span class="sub">导体</span>
+        <select id="fltMat" data-change="applyFlt" title="按导体材质筛选显示的电缆">
+          <option value="">全部</option>
+          <option value="Cu">铜芯</option>
+          <option value="Al">铝芯</option>
+        </select>
+        <span class="sub">芯数</span>
+        <select id="fltCore" data-change="applyFlt" title="按芯数筛选显示的电缆">
+          <option value="">全部</option>
+        </select>
+        <span class="sub">电压等级</span>
+        <select id="fltVolt" data-change="applyFlt" title="按电压等级筛选显示的电缆（选项按已导入 / 已保存的电缆数据生成）">
+          <option value="">全部</option>
+        </select>
+        <span class="sub">型号</span>
+        <select id="fltType" data-change="applyFlt" title="按电缆型号筛选显示的电缆（选项按已导入 / 已保存的电缆数据生成）">
+          <option value="">全部</option>
+        </select>
+        <button data-click="clearFlt" title="清除导体 / 芯数 / 电压等级 / 型号筛选，显示全部电缆">清除筛选</button>
+        <span class="sep"></span>
+        <span class="lbl">计算</span>
+        <button data-click="setAllVisible" data-p0="@true" title="将当前筛选结果内的电缆全部勾选为「参与计算」（筛选外的电缆保持原状）">全部选择</button>
+        <button data-click="setAllVisible" data-p0="@false" title="取消当前筛选结果内全部电缆的「参与计算」勾选（筛选外的电缆保持原状）">全部取消</button>
+        <button data-click="onlyVisible" title="只勾选当前筛选结果内的电缆，同时取消筛选外电缆的勾选">仅选筛选结果</button>
+        <span class="cnt" id="fltCount"></span>
+      </div>
+      <div class="tbl-scroll cable-scroll"><table class="cable-tbl" id="cableTable"><thead></thead><tbody></tbody></table></div>
+    </div>
+    <div class="modal-foot">
+      <button class="ghost" data-click="exportCable">⬇ 导出 Excel</button>
+      <button class="ghost" data-click="chooseSheet" data-p0="cableFile">⬆ 导入 Excel</button>
+      <input type="file" id="cableFile" accept=".xlsx,.csv" style="display:none">
+      <button class="mini" data-click="restorePreset">恢复默认数据</button>
+      <button class="mini danger" data-click="clearCableTab">清空全部</button>
+      <span class="spacer"></span>
+      <span class="hint" id="cableMsg" style="font-size:12px;color:#059669;"></span>
+      <button class="primary" style="flex:0 0 auto;" data-click="saveCable">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 数据查询弹窗 ================= -->
+<div class="modal-mask hidden" id="wxModal">
+  <div class="modal" style="width:min(980px,96vw);">
+    <div class="modal-head" data-click="restoreMin" data-p0="wxModal">
+      <b>环境查询 · 全国主要城市气象参数</b>
+      <span class="hint">数据来源：《高低压电缆选型指引》附录 A</span>
+      <button class="x min" title="最小化为悬浮条" data-click="toggleMin" data-p0="wxModal">—</button>
+      <button class="x" title="关闭" data-click="closeWx">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="add-bar">
+        <span class="lbl">省份</span>
+        <select id="wxProv" data-change="fillWxCity" style="min-width:170px;"></select>
+        <span class="lbl">城市 / 台站</span>
+        <select id="wxCity" data-change="renderWx" style="min-width:150px;"></select>
+        <button class="mini" data-click="applyWx">将空气 / 土壤温度填入环境条件</button>
+        <span class="hint" id="wxMsg" style="font-size:12px;color:#059669;"></span>
+      </div>
+      <div id="wxResult"></div>
+      <div class="note" style="margin-top:10px;">
+        说明：<b>空气环境温度</b>按《指引》表 3-3 取「最热月的日最高温度平均值」，即附录 A 的<b>最热月 14 时平均温度</b>；
+        <b>土壤环境温度</b>取附录 A 的<b>七月 0.8 m 深土壤温度</b>（即埋深处最热月平均地温）。表中无数据的城市可参照地理、气候相近城市取值。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 系数查询弹窗（V2.0.2） ================= -->
+<div class="modal-mask hidden" id="kcModal">
+  <div class="modal" style="width:min(1080px,96vw);">
+    <div class="modal-head" data-click="restoreMin" data-p0="kcModal">
+      <b>📐 系数查询 · 校正系数取值速查</b>
+      <span class="hint">数值与计算引擎同源</span>
+      <button class="x min" title="最小化为悬浮条" data-click="toggleMin" data-p0="kcModal">—</button>
+      <button class="x" title="关闭" data-click="closeKC">✕</button>
+    </div>
+    <div class="kc-tabs">
+      <button class="kc-tab" id="kcTab1" data-click="kcSetTab" data-p0="m1">GB/T 16895.6-2014<span class="pill">模块一</span></button>
+      <button class="kc-tab" id="kcTab2" data-click="kcSetTab" data-p0="m2">GB 50217-2018<span class="pill">模块二</span></button>
+    </div>
+    <div class="modal-body" id="kcBody"></div>
+  </div>
+</div>
+
+
+<script src="/tool-assets/electrical-weather.js"></script>
+<script src="/tool-assets/electrical.js"></script>
+<script src="/tool-assets/electrical-project.js"></script>
+<script src="/tool-assets/electrical-ui.js"></script>
+</body>
+</html>

@@ -31,6 +31,10 @@ const BUILT_IN_TOOL_WINDOWS = Object.freeze({
   'site-indicators': {
     title: '技术经济指标统计 · SpecFlow', route: '/tools/site-indicators', width: 1340, height: 880, minWidth: 860, minHeight: 620
   },
+  electrical: {
+    title: '电气计算助手 · SpecFlow', route: '/tools/electrical', width: 1440, height: 930, minWidth: 980, minHeight: 650,
+    standalone: true
+  },
   'word-format': {
     title: 'Word 格式标准化 · SpecFlow', route: '/tools/word-format', width: 1180, height: 820, minWidth: 860, minHeight: 620
   },
@@ -168,10 +172,10 @@ function openBuiltInToolWindow(toolId) {
     title: definition.title,
     icon: path.join(__dirname, '..', 'build', 'app.ico'),
     webPreferences: {
-      preload: path.join(__dirname, 'preload.cjs'),
+      ...(definition.standalone ? {} : { preload: path.join(__dirname, 'preload.cjs') }),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false,
+      sandbox: Boolean(definition.standalone),
       webviewTag: false,
       spellcheck: true
     }
@@ -183,6 +187,7 @@ function openBuiltInToolWindow(toolId) {
     if (toolWindows.get(id) === toolWindow) toolWindows.delete(id);
   });
   toolWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  if (definition.standalone) toolWindow.webContents.on('will-navigate', event => event.preventDefault());
   const toolUrl = new URL(definition.route, runtimeInfo.url);
   toolUrl.searchParams.set('desktop', '1');
   toolWindow.loadURL(toolUrl.toString());
@@ -325,7 +330,7 @@ function createMainWindow(url) {
             await mainWindow.webContents.executeJavaScript(`openCitation(${JSON.stringify(captureCitation.docId)},${Number(captureCitation.page) || 1},${JSON.stringify(captureCitation.ref || '')},${JSON.stringify(captureCitation.bbox || '')},${JSON.stringify(captureCitation.bboxNormalized || '')},${JSON.stringify(captureCitation.itemId || '')})`);
             await new Promise(resolve => setTimeout(resolve, 1200));
           }
-          if (captureTool === 'foundation-quantities' || captureTool === 'site-indicators') {
+          if (['foundation-quantities', 'site-indicators', 'electrical'].includes(captureTool)) {
             // Refresh the hidden window's backing frame after async rendering.
             mainWindow.webContents.invalidate();
             await mainWindow.webContents.capturePage();

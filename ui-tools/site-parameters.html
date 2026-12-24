@@ -791,7 +791,8 @@ function computeContext() {
   const pi = periodIndex(STATE.period);
   const w = st ? st.w[pi] : null;
   const s = st ? st.s[pi] : null;
-  return {town, st, rel, siteClass, siteSource, tgAdj, w, s, pi};
+  return {town, st, rel, siteClass, siteSource, tgAdj, w, s, pi,
+          vse: STATE.vse, dov: STATE.dov};
 }
 
 function stationCandidates(town) {

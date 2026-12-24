@@ -47,6 +47,7 @@ test('site-parameters page is served as a self-contained tool and carries standa
   for (const marker of ['GB 18306-2015', 'GB 55002-2021', 'GB 50009-2012', '基本地震动峰值加速度', '基本雪压', '场地类别', '第1号修改单', 'window.__APP__']) {
     assert.ok(html.includes(marker), 'missing marker: ' + marker);
   }
+  assert.match(html, /vse:\s*STATE\.vse,\s*dov:\s*STATE\.dov/, 'classification context must expose vse/dov for the conclusion text');
   assert.doesNotMatch(html, /<script[^>]+\bsrc=/i, 'tool page should not require external scripts');
   const icon = await fetch(base + '/tool-icons/site-parameters.png');
   assert.equal(icon.status, 200);

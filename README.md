@@ -153,4 +153,4 @@ npm run build:desktop
 
 道路流向动画采用独立实现，并参考了 MIT 许可项目 [tt-a1i/archify](https://github.com/tt-a1i/archify) 的方向感知 trace-motion 设计思路；启用系统“减少动态效果”后会自动停用动画。
 
-更多文档见[安装说明](docs/INSTALL_CN.md) · [API 契约](docs/API.md) · [电气计算助手](docs/ELECTRICAL_CN.md) · [基础和总图工具](docs/CIVIL_TOOLS_CN.md) · [Word 标准化](docs/WORD_FORMAT_CN.md) · [更新机制](docs/UPDATES_CN.md) · [建设场地参数速查](docs/SITE_PARAMETERS_CN.md) · [招投标分析](docs/BID_ANALYZER_CN.md) · [v0.16.0 更新说明](docs/RELEASE_NOTES_0.16.0_CN.md)
+更多文档见[安装说明](docs/INSTALL_CN.md) · [API 契约](docs/API.md) · [电气计算助手](docs/ELECTRICAL_CN.md) · [基础和总图工具](docs/CIVIL_TOOLS_CN.md) · [Word 标准化](docs/WORD_FORMAT_CN.md) · [更新机制](docs/UPDATES_CN.md) · [建设场地参数速查](docs/SITE_PARAMETERS_CN.md) · [招投标分析](docs/BID_ANALYZER_CN.md) · [v0.16.1 更新说明](docs/RELEASE_NOTES_0.16.1_CN.md)

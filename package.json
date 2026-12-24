@@ -1,6 +1,6 @@
 {
   "name": "specflow-engineering-studio",
-  "version": "0.16.1",
+  "version": "0.17.0",
   "private": true,
   "description": "新能源设计助手，集成项目管理、工程设计计算、规范查询与文档处理",
   "type": "commonjs",

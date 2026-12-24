@@ -187,6 +187,24 @@ function decodeFileName(value) {
 function createHttpServer({ service = new KnowledgeBaseService() } = {}) {
   const uiFile = path.join(ROOT, 'ui.html');
   const roadSlopeToolFile = path.join(ROOT, 'ui-tools', 'road-slope.html');
+  let standardsUpdatesPromise = null;
+  function standardsUpdatesApi() {
+    if (!standardsUpdatesPromise) {
+      standardsUpdatesPromise = (async () => {
+        const address = server.address();
+        if (!address || typeof address !== 'object') throw new Error('规范更新服务尚未就绪');
+        const { createStandardsApi } = await import('../lib/standards-updates/platform-api.js');
+        return createStandardsApi({
+          dataDir: path.join(DATA, 'standard-updates'),
+          specflowBaseUrl: `http://127.0.0.1:${address.port}`
+        });
+      })().catch(error => {
+        standardsUpdatesPromise = null;
+        throw error;
+      });
+    }
+    return standardsUpdatesPromise;
+  }
   const server = http.createServer(async (request, response) => {
     const url = new URL(request.url, 'http://localhost');
     const pathname = url.pathname;
@@ -212,6 +230,7 @@ function createHttpServer({ service = new KnowledgeBaseService() } = {}) {
       }
       if (pathname === '/tools/road-slope') return sendStaticAsset(request, response, 'ui-tools/road-slope.html', roadSlopeToolFile, 'text/html; charset=utf-8');
       if (pathname === '/tools/word-format') return sendStaticAsset(request, response, 'ui-tools/word-format.html', path.join(ROOT, 'ui-tools', 'word-format.html'), 'text/html; charset=utf-8');
+      if (pathname === '/database/standards-updates') return sendStaticAsset(request, response, 'ui-modules/standards-updates.html', path.join(ROOT, 'ui-modules', 'standards-updates.html'), 'text/html; charset=utf-8');
       if (pathname === '/tools/site-parameters') return sendStaticAsset(request, response, 'ui-tools/site-parameters.html', path.join(ROOT, 'ui-tools', 'site-parameters.html'), 'text/html; charset=utf-8');
       const toolIcon = pathname.match(/^\/tool-icons\/(calculator|foundation-quantities|site-indicators|electrical|site-parameters|word-format|road-slope|bid-analyzer)\.png$/);
       if (toolIcon) {
@@ -230,7 +249,7 @@ function createHttpServer({ service = new KnowledgeBaseService() } = {}) {
       }
       if (pathname.startsWith('/app/')) {
         const filename = path.basename(pathname);
-        if (!['workspace.js', 'workspace.css', 'brand-theme.css', 'chat-images.js', 'chat-images.css', 'chat-view.js', 'chat-view.css', 'stream-client.js', 'road-slope-core.js', 'site-indicators-core.js', 'site-sources.js', 'takeoff-sources.js'].includes(filename)) throw new HttpError(404, '界面模块不存在', 'NOT_FOUND');
+        if (!['workspace.js', 'workspace.css', 'brand-theme.css', 'chat-images.js', 'chat-images.css', 'chat-view.js', 'chat-view.css', 'stream-client.js', 'road-slope-core.js', 'site-indicators-core.js', 'site-sources.js', 'takeoff-sources.js', 'standards-updates-app.js', 'standards-updates-client.js'].includes(filename)) throw new HttpError(404, '界面模块不存在', 'NOT_FOUND');
         return sendStaticAsset(request, response, 'ui-modules/' + filename, path.join(ROOT, 'ui-modules', filename), MIMES[path.extname(filename).toLowerCase()] || 'application/octet-stream');
       }
       if (pathname.startsWith('/tool-assets/')) {
@@ -267,6 +286,13 @@ function createHttpServer({ service = new KnowledgeBaseService() } = {}) {
 
       // Stable, versioned interface for agents and external schedulers.
       if (pathname === '/api/v1/health' && request.method === 'GET') return success(response, service.health());
+      const standardsEndpoint = pathname.match(/^\/api\/v1\/standards-updates\/([^/]+)$/);
+      if (standardsEndpoint && request.method === 'POST') {
+        const endpoint = decodeURIComponent(standardsEndpoint[1]);
+        const payload = await readJsonBody(request);
+        const standards = await standardsUpdatesApi();
+        return sendJson(response, 200, await standards.handle(endpoint, payload));
+      }
       if (pathname === '/api/v1/settings' && request.method === 'GET') return success(response, service.settings);
       if (pathname === '/api/v1/settings' && request.method === 'PATCH') return success(response, service.updateSettings(await readJsonBody(request)));
       // schema 静态文件（供外部系统读取标准化契约）

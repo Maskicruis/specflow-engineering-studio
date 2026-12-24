@@ -4,7 +4,7 @@
 
 [![Latest Release](https://img.shields.io/github/v/release/Maskicruis/specflow-engineering-studio?label=Release)](https://github.com/Maskicruis/specflow-engineering-studio/releases/latest)
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-3276d2)](https://github.com/Maskicruis/specflow-engineering-studio/releases/latest)
-[![Tests](https://img.shields.io/badge/tests-145%20passed-38b27a)](#开发与验证)
+[![Tests](https://img.shields.io/badge/tests-148%20passed-38b27a)](#开发与验证)
 
 > 独立工程版使用单独的产品名、应用标识、数据目录和 Release，不会覆盖早期知识库项目。
 
@@ -23,6 +23,7 @@
 - **工程助手 / 设计助手**：设置项目名称和保存位置后，自动建立 `00工作区间`、`01初步设计`、`02施工图设计`、`03提资资料`、`04收资资料`、`05规程规范`；目录模板可在设置中增删并同步到现有项目。
 - **全过程资料完整性清单**：按项目依据、基础资料、收资与接口、初步设计、施工图准备分阶段跟踪；每项支持“待收集 / 已具备 / 不适用”、备注和完成率，内置洪水位、技术经济指标等关键提醒，也可追加自定义项目。
 - **规范网站动态监测**：在文档数据库中登记规范发布页，按 6 小时、12 小时、每天或每周自动检查；保存页面基线、规范链接与变化记录，显示新增/移除项，并拒绝本机或局域网地址。
+- **文档数据库 · 规范更新**：在文档数据库的“规范更新”页签中，聚合国家标准公告、工程建设国标公告和行业标准中的新能源相关新增、修订、废止信息，并按标准号只读匹配本机知识库，提示旧版更新；支持增量/全量重扫。台账仅保存元数据、标准号与 SHA-256，不调用模型。详见[规范更新使用说明](docs/STANDARDS_UPDATES_CN.md)。
 - **道路排水坡度网络设计**：画布只表达拓扑，不把网格当作实际距离；每条坡段只连接两个相邻节点并显示一个方向箭头，动画不会跨越中间节点。支持连续插点、双击延伸、框选移动、逐段反向，以及一键把节点设为分水高点或汇水低点。计算完全使用用户填写的实际距离、方向、设计坡度、已知标高与规范上下限。
 - **可扩展工具库**：主工作台只负责按专业检索、分类和启动工具；内置工具在独立桌面窗口运行，重复打开会聚焦现有窗口，外部程序仍由安全工具注册表启动。`Ctrl+Alt+C` 调用多功能计算器，`Ctrl+Alt+G` 打开建设场地参数速查，`Ctrl+Alt+R` 打开独立的坡度设计窗口。
 - **Word 格式标准化**：`Ctrl+Alt+W` 打开独立工具，四步向导、自动环境检查。支持预设工程封面、封面 / 目录识别范围审核、原生可更新目录与单倍行距图片单元格。默认不调用模型；可选 LLM 流式结构审查。输出无宏 DOCX 副本和处理报告，文字建议另行确认并保留修订，不覆盖原文件。需要本机 Microsoft Word 与 VBA 项目访问许可，见 [使用说明](docs/WORD_FORMAT_CN.md)。
@@ -81,7 +82,7 @@
 4. 如需从 DeepSeek Harness Studio 调用，在“设置 → Harness 连接”检查组件是否需要更新；如显示旧版本，点击“更新至当前版本”，然后完全退出并重启 DeepSeek Harness Studio。
 5. 在“文档数据库”页创建项目或专业分组，把已有文件归组；导入新 PDF 时也可以直接指定目标分组。
 6. 在“知识库问答”中选择智能问答、仅资料库或通用对话，并在范围菜单中选择全部文档、指定分组或单个文档。点击正文引用或文后“打开原文”链接即可核查 PDF 并高亮。
-7. 在“文档数据库 → 规范动态监测”登记规范发布网站并选择检查周期。后台计划任务仅在新能源设计助手服务运行期间执行，也可随时点击“全部立即检查”。
+7. 在“文档数据库 → 规范动态监测”登记规范发布网站并选择检查周期。后台计划任务仅在新能源设计助手服务运行期间执行，也可随时点击“全部立即检查”。如需自动汇总公开标准公告并与本机旧版规范比对，请打开“文档数据库 → 规范更新”页签。
 8. 在“工具工作台”中按专业筛选或搜索工具；每个工具会在独立窗口中打开。道路坡度设计先插入控制节点，再双击节点按指定方向扩展。选中坡段填写真实距离与设计坡度，至少设置一个已知控制标高后计算网络。
 9. 在 DeepSeek Harness 对话中输入 `/specflow-design-review C:\项目\初步设计.docx` 启动完整审查；普通问题由 Agent 调用 `specflow_search`。若返回 `clarify_user`，Harness 会先追问必要工程条件，再重新检索。回答后的原文链接会打开已运行的新能源设计助手。
 10. 后续版本可在“设置 → 软件更新”中直接检查、下载和覆盖安装，工程项目、对话、分组和资料库不会被删除。
@@ -153,4 +154,4 @@ npm run build:desktop
 
 道路流向动画采用独立实现，并参考了 MIT 许可项目 [tt-a1i/archify](https://github.com/tt-a1i/archify) 的方向感知 trace-motion 设计思路；启用系统“减少动态效果”后会自动停用动画。
 
-更多文档见[安装说明](docs/INSTALL_CN.md) · [API 契约](docs/API.md) · [电气计算助手](docs/ELECTRICAL_CN.md) · [基础和总图工具](docs/CIVIL_TOOLS_CN.md) · [Word 标准化](docs/WORD_FORMAT_CN.md) · [更新机制](docs/UPDATES_CN.md) · [建设场地参数速查](docs/SITE_PARAMETERS_CN.md) · [招投标分析](docs/BID_ANALYZER_CN.md) · [v0.16.1 更新说明](docs/RELEASE_NOTES_0.16.1_CN.md)
+更多文档见[安装说明](docs/INSTALL_CN.md) · [API 契约](docs/API.md) · [电气计算助手](docs/ELECTRICAL_CN.md) · [基础和总图工具](docs/CIVIL_TOOLS_CN.md) · [Word 标准化](docs/WORD_FORMAT_CN.md) · [更新机制](docs/UPDATES_CN.md) · [建设场地参数速查](docs/SITE_PARAMETERS_CN.md) · [招投标分析](docs/BID_ANALYZER_CN.md) · [规范更新](docs/STANDARDS_UPDATES_CN.md) · [v0.17.0 更新说明](docs/RELEASE_NOTES_0.17.0_CN.md)

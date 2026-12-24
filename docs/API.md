@@ -10,6 +10,20 @@
 | GET | `/api/v1/capabilities` | 能力、检索模式、schema 与接口清单 |
 | GET | `/api/v1/health` | 服务/索引/LLM/向量/会话状态 |
 
+## 文档数据库 · 规范更新
+
+`GET /database/standards-updates` 返回文档数据库内嵌的规范更新页面，能力标识为 `standards-updates`。业务接口统一走 `POST /api/v1/standards-updates/:endpoint`（JSON 请求体），返回插件包封 `{ ok: true, value }` 或 `{ ok: false, error: { code, message, details } }`，不使用本服务的 `apiVersion/data` 包封：
+
+| endpoint | 请求体 | 说明 |
+| --- | --- | --- |
+| `snapshot` | `{ refresh?: boolean }` | 聚合国家标准公告、工程建设国标公告、行业标准三个公开来源，并与当前知识库台账匹配 |
+| `detail` | `{ pk }` | 返回官方著录详情、已核验的新版前言摘要或“待核实”信息 |
+| `kb-scan` | `{ full?: boolean }` | 只读扫描本机知识库并写入台账；默认增量，`full` 重读全部规范 Markdown 计算 hash，不调用模型 |
+| `kb-match` | `{}` | 仅用内存中的快照与当前台账重算匹配，不触网 |
+| `kb-preview` | `{ docId }` | 读取本机旧版 Markdown 前 4,000 字，供详情预览 |
+
+插件数据目录为 `$KB_DATA_DIR/standard-updates`（桌面版位于应用数据目录），包括 `kb-ledger.json`（元数据、标准号、SHA-256 与扫描摘要）和 `gb-notice-cache.json`（国标公告详情缓存）。接口只读访问本服务自身 `/api/v1/documents`、`/api/v1/groups`、`/api/v1/documents/:id/markdown`，不修改文档库。公开标准查询需要外网；本机扫描不调用模型。匹配结果仅作查新提示，具体说明和边界见 [规范更新](STANDARDS_UPDATES_CN.md)。
+
 ## 电气计算助手
 
 `GET /tools/electrical` 返回[电气计算助手](ELECTRICAL_CN.md)的 HTML 页面，能力标识为 `electrical`。计算、气象与系数查询、表格和工程文件读写均在页面本地完成，无需提交工程数据。`.hnlt` 读取器只解析参数标记后的 JSON，不执行原文件脚本。

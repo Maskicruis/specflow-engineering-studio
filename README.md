@@ -4,17 +4,19 @@
 
 [![Latest Release](https://img.shields.io/github/v/release/Maskicruis/specflow-engineering-studio?label=Release)](https://github.com/Maskicruis/specflow-engineering-studio/releases/latest)
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-3276d2)](https://github.com/Maskicruis/specflow-engineering-studio/releases/latest)
-[![Tests](https://img.shields.io/badge/tests-140%20passed-38b27a)](#开发与验证)
+[![Tests](https://img.shields.io/badge/tests-145%20passed-38b27a)](#开发与验证)
 
 > 独立工程版使用单独的产品名、应用标识、数据目录和 Release，不会覆盖早期知识库项目。
 
-![新能源设计助手工具工作台](docs/assets/tools-v0.15.0.png)
+![新能源设计助手工具工作台](docs/assets/tools-v0.16.0.png)
 
-[查看浅色主题](docs/assets/tools-light-v0.15.0.png)
+[查看浅色主题](docs/assets/tools-light-v0.16.0.png)
 
 ## 主要能力
 
 - **电气计算助手**。用 `Ctrl+Alt+D` 在独立窗口进行风机箱变间电缆选型、高压电缆选型和无功补偿计算。支持工况校核、线路分组、环境与系数查询、Excel 导入导出、`.hnlt` 工程读写和 A4 报告。首次高压选型请先添加或导入已核实的电缆参数。详见[电气计算助手使用指南](docs/ELECTRICAL_CN.md)。
+- **建设场地参数速查**。用 `Ctrl+Alt+G` 打开独立窗口，按乡镇 / 街道查询 GB 18306-2015（含 2026 年第 1 号修改单）表列的Ⅱ类场地基本地震动峰值加速度、特征周期、抗震设防烈度、设计地震分组，以及 GB 50009-2012 附录E.5 的基本风压、基本雪压。内置按覆盖层厚度与等效剪切波速的场地类别判别、特征周期调整、条文依据页签、报告用结论和 A4 打印；已收录 28,915 个乡镇 / 街道、667 个气象台站。详见[建设场地参数速查使用指南](docs/SITE_PARAMETERS_CN.md)。
+- **招投标分析**。用 `Ctrl+Alt+B` 启动本机的 **BidAnalyzer 招投标分析小工具 v0.5.0**：招标文件解析生成 Word 报告和 Excel 两张表，投标文件审查生成 Word 报告和 Excel 问题清单，支持发送前脱敏与 DeepSeek API。BidAnalyzer 是外部桌面程序，可在设置中选择其外层 `BidAnalyzer.exe`；详见[招投标分析使用说明](docs/BID_ANALYZER_CN.md)。
 - **土建结构工程量**。用 `Ctrl+Alt+F` 打开矩形台阶式扩展基础，设置 1～10 级台阶、柱、垫层和配筋。可核算土方、C30、C20、钢筋体积与重量，核对平剖面、钢筋分组和基准差值。基础类型目录另有九类预留项，总图估算预留了按专业复核图纸对象的接口。独立版和工作台共用[工程量统计子项目](packages/civil-quantity-calculator)。
 - **总图与道路 · 技术经济指标统计**。用 `Ctrl+Alt+E` 按多功能计算器 1.1.5 的口径直接录入红线面积、总建筑面积等数据，也可切换至单体汇总，粘贴 Excel 表格。建筑系数仅按地上构筑物面积除以红线面积计算。实时核对用地平衡、容积率、建筑密度、绿地率、建筑系数及投资强度。可保存工程、导出 CSV。详见[操作与口径](docs/CIVIL_TOOLS_CN.md)及[示例工程](docs/examples/site-totals.json)。
 
@@ -22,7 +24,7 @@
 - **全过程资料完整性清单**：按项目依据、基础资料、收资与接口、初步设计、施工图准备分阶段跟踪；每项支持“待收集 / 已具备 / 不适用”、备注和完成率，内置洪水位、技术经济指标等关键提醒，也可追加自定义项目。
 - **规范网站动态监测**：在文档数据库中登记规范发布页，按 6 小时、12 小时、每天或每周自动检查；保存页面基线、规范链接与变化记录，显示新增/移除项，并拒绝本机或局域网地址。
 - **道路排水坡度网络设计**：画布只表达拓扑，不把网格当作实际距离；每条坡段只连接两个相邻节点并显示一个方向箭头，动画不会跨越中间节点。支持连续插点、双击延伸、框选移动、逐段反向，以及一键把节点设为分水高点或汇水低点。计算完全使用用户填写的实际距离、方向、设计坡度、已知标高与规范上下限。
-- **可扩展工具库**：主工作台只负责按专业检索、分类和启动工具；内置工具在独立桌面窗口运行，重复打开会聚焦现有窗口，外部程序仍由安全工具注册表启动。`Ctrl+Alt+C` 调用多功能计算器，`Ctrl+Alt+R` 打开独立的坡度设计窗口。
+- **可扩展工具库**：主工作台只负责按专业检索、分类和启动工具；内置工具在独立桌面窗口运行，重复打开会聚焦现有窗口，外部程序仍由安全工具注册表启动。`Ctrl+Alt+C` 调用多功能计算器，`Ctrl+Alt+G` 打开建设场地参数速查，`Ctrl+Alt+R` 打开独立的坡度设计窗口。
 - **Word 格式标准化**：`Ctrl+Alt+W` 打开独立工具，四步向导、自动环境检查。支持预设工程封面、封面 / 目录识别范围审核、原生可更新目录与单倍行距图片单元格。默认不调用模型；可选 LLM 流式结构审查。输出无宏 DOCX 副本和处理报告，文字建议另行确认并保留修订，不覆盖原文件。需要本机 Microsoft Word 与 VBA 项目访问许可，见 [使用说明](docs/WORD_FORMAT_CN.md)。
 - **实时流式问答**：模型增量通过 SSE 逐块转发，前端实时更新正文、思考过程和引用；支持停止生成、超时及断线提示，不把未完成回答保存为完整对话。
 - **DeepSeek 余额**：桌面标题栏读取当前用户 DeepSeek Harness 的凭据并查询官方余额接口；密钥不会返回界面、日志或写入仓库。
@@ -151,4 +153,4 @@ npm run build:desktop
 
 道路流向动画采用独立实现，并参考了 MIT 许可项目 [tt-a1i/archify](https://github.com/tt-a1i/archify) 的方向感知 trace-motion 设计思路；启用系统“减少动态效果”后会自动停用动画。
 
-更多文档见[安装说明](docs/INSTALL_CN.md) · [API 契约](docs/API.md) · [电气计算助手](docs/ELECTRICAL_CN.md) · [基础和总图工具](docs/CIVIL_TOOLS_CN.md) · [Word 标准化](docs/WORD_FORMAT_CN.md) · [更新机制](docs/UPDATES_CN.md) · [v0.15.0 更新说明](docs/RELEASE_NOTES_0.15.0_CN.md)
+更多文档见[安装说明](docs/INSTALL_CN.md) · [API 契约](docs/API.md) · [电气计算助手](docs/ELECTRICAL_CN.md) · [基础和总图工具](docs/CIVIL_TOOLS_CN.md) · [Word 标准化](docs/WORD_FORMAT_CN.md) · [更新机制](docs/UPDATES_CN.md) · [建设场地参数速查](docs/SITE_PARAMETERS_CN.md) · [招投标分析](docs/BID_ANALYZER_CN.md) · [v0.16.0 更新说明](docs/RELEASE_NOTES_0.16.0_CN.md)

@@ -212,7 +212,8 @@ function createHttpServer({ service = new KnowledgeBaseService() } = {}) {
       }
       if (pathname === '/tools/road-slope') return sendStaticAsset(request, response, 'ui-tools/road-slope.html', roadSlopeToolFile, 'text/html; charset=utf-8');
       if (pathname === '/tools/word-format') return sendStaticAsset(request, response, 'ui-tools/word-format.html', path.join(ROOT, 'ui-tools', 'word-format.html'), 'text/html; charset=utf-8');
-      const toolIcon = pathname.match(/^\/tool-icons\/(calculator|foundation-quantities|site-indicators|electrical|word-format|road-slope)\.png$/);
+      if (pathname === '/tools/site-parameters') return sendStaticAsset(request, response, 'ui-tools/site-parameters.html', path.join(ROOT, 'ui-tools', 'site-parameters.html'), 'text/html; charset=utf-8');
+      const toolIcon = pathname.match(/^\/tool-icons\/(calculator|foundation-quantities|site-indicators|electrical|site-parameters|word-format|road-slope|bid-analyzer)\.png$/);
       if (toolIcon) {
         const file = 'build/tool-icons/' + toolIcon[1] + '.png';
         return sendStaticAsset(request, response, file, path.join(ROOT, file), MIMES['.png']);

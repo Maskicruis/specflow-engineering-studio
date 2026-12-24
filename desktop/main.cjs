@@ -41,6 +41,10 @@ const BUILT_IN_TOOL_WINDOWS = Object.freeze({
     title: '电气计算助手', route: '/tools/electrical', width: 1440, height: 930, minWidth: 980, minHeight: 650,
     standalone: true
   },
+  'site-parameters': {
+    title: '建设场地参数速查', route: '/tools/site-parameters', width: 1440, height: 940, minWidth: 1020, minHeight: 680,
+    standalone: true
+  },
   'word-format': {
     title: 'Word 格式标准化', route: '/tools/word-format', width: 1180, height: 820, minWidth: 860, minHeight: 620
   },
@@ -192,7 +196,10 @@ function openBuiltInToolWindow(toolId) {
   toolWindow.on('closed', () => {
     if (toolWindows.get(id) === toolWindow) toolWindows.delete(id);
   });
-  toolWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  toolWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (id === 'site-parameters' && /^https:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
+    return { action: 'deny' };
+  });
   if (definition.standalone) toolWindow.webContents.on('will-navigate', event => event.preventDefault());
   const toolUrl = new URL(definition.route, runtimeInfo.url);
   toolUrl.searchParams.set('desktop', '1');

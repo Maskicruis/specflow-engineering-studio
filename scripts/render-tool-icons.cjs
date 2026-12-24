@@ -44,6 +44,23 @@ const artwork = {
       <path d="M33 8h12L34 27h15L21 56l8-21H15z" stroke="#ffda51" stroke-width="2" stroke-linejoin="round" fill="url(#bolt)"/>
       <path d="M33 8h12L15 35z" fill="white" opacity=".38"/>`
   },
+  'site-parameters': {
+    colors: ['#27b5a2', '#124d7c'],
+    shape: `<path d="M32 10c-8.2 0-14.5 6.4-14.5 14.6 0 9.4 11.1 18.6 13.6 20.6.6.5 1.4.5 1.9 0 2.5-2 13.5-11.2 13.5-20.6C46.5 16.4 40.2 10 32 10Z" fill="#f4fcff"/>
+      <path d="M32 17c-4.4 0-7.8 3.4-7.8 7.6 0 4.9 5.7 10.2 7.8 11.9 2.1-1.7 7.8-7 7.8-11.9 0-4.2-3.4-7.6-7.8-7.6Z" fill="#1c79a1"/>
+      <circle cx="32" cy="24.9" r="2.7" fill="#9cebdc"/>
+      <path d="M11 53c5-4.2 9 4.2 14 0s9 4.2 14 0 8 3.5 14 0" fill="none" stroke="#bdf6eb" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="m13 14 5 3-5 3 5 3" fill="none" stroke="#8ae5d7" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`
+  },
+  'bid-analyzer': {
+    colors: ['#f5b04d', '#a64226'],
+    shape: `<path d="M17 7h21l11 11v28a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V11a4 4 0 0 1 4-4Z" fill="#fff9ee"/>
+      <path d="M38 7v9a2 2 0 0 0 2 2h9" fill="#ffdca6"/>
+      <path d="M21 20h12M21 27h18M21 34h9" fill="none" stroke="#a75a2f" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="39" cy="39" r="9.5" fill="#2c2861" stroke="#fff9ee" stroke-width="3.5"/>
+      <path d="m46 46 8.5 8.5" fill="none" stroke="#2c2861" stroke-width="5" stroke-linecap="round"/>
+      <path d="m34.5 39.5 3 3 5.5-6.5" fill="none" stroke="#ffe9b8" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>`
+  },
   'road-slope': {
     colors: ['#0bafd7', '#12577e'],
     shape: `<path d="M8 51C9 34 30 32 22 12h9c12 19-8 26 1 39z" fill="#123a60"/>

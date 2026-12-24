@@ -6,6 +6,8 @@ const { spawn } = require('node:child_process');
 
 const CALCULATOR_ID = 'calculator';
 const DEFAULT_CALCULATOR = 'C:\\Users\\Administrator\\Desktop\\工作任务\\个人工具箱\\设计工具\\多功能计算器.exe';
+const BID_ANALYZER_ID = 'bid-analyzer';
+const DEFAULT_BID_ANALYZER = 'E:\\个人工具箱\\土建设计\\BidAnalyzer_Electron_v0.5.0\\BidAnalyzer.exe';
 
 function readJson(file, fallback = {}) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
@@ -41,6 +43,18 @@ class DesignToolRegistry {
         path: String(stored?.tools?.[CALCULATOR_ID]?.path || calculatorPath),
         hotkey: 'Ctrl+Alt+C',
         kind: 'executable'
+      },
+      [BID_ANALYZER_ID]: {
+        id: BID_ANALYZER_ID,
+        name: '招投标分析',
+        description: '招标文件解析、投标文件审查与脱敏分析，输出 Word 报告和 Excel 清单（BidAnalyzer 桌面程序）',
+        category: 'business',
+        discipline: '市场经营',
+        icon: '/tool-icons/bid-analyzer.png',
+        launchMode: 'external',
+        path: String(stored?.tools?.[BID_ANALYZER_ID]?.path || process.env.SPECFLOW_BID_ANALYZER || DEFAULT_BID_ANALYZER),
+        hotkey: 'Ctrl+Alt+B',
+        kind: 'executable'
       }
     };
     this.persist();
@@ -52,7 +66,7 @@ class DesignToolRegistry {
 
   list() {
     return {
-      items: [this.publicTool(this.tools[CALCULATOR_ID]), {
+      items: [this.publicTool(this.tools[CALCULATOR_ID]), this.publicTool(this.tools[BID_ANALYZER_ID]), {
         id: 'foundation-quantities', name: '土建结构工程量', description: '基础工程量统计，含扩展基础、柱与钢筋。另有 9 类基础及总图估算预留入口',
         category: 'structure', discipline: '土建结构', icon: '/tool-icons/foundation-quantities.png', launchMode: 'window', route: '/tools/foundation-quantities',
         hotkey: 'Ctrl+Alt+F', kind: 'built-in', available: true
@@ -64,6 +78,10 @@ class DesignToolRegistry {
         id: 'electrical', name: '电气计算助手', description: '风机箱变间电缆选型、高压电缆选型、无功补偿计算与报告打印',
         category: 'electrical', discipline: '电气', icon: '/tool-icons/electrical.png', launchMode: 'window', route: '/tools/electrical',
         hotkey: 'Ctrl+Alt+D', kind: 'built-in', available: true
+      }, {
+        id: 'site-parameters', name: '建设场地参数速查', description: '按乡镇/街道查询地震动参数、抗震设防烈度、设计地震分组、基本风压与雪压，并判别场地类别',
+        category: 'structure', discipline: '结构/岩土', icon: '/tool-icons/site-parameters.png', launchMode: 'window', route: '/tools/site-parameters',
+        hotkey: 'Ctrl+Alt+G', kind: 'built-in', available: true
       }, {
         id: 'road-slope', name: '道路排水坡度设计', description: '根据实际距离、坡向和控制标高计算逐节点排水网络', category: 'site', discipline: '总图与道路', icon: '/tool-icons/road-slope.png', launchMode: 'window', route: '/tools/road-slope', hotkey: 'Ctrl+Alt+R', kind: 'built-in', available: true
       }, {
@@ -84,11 +102,11 @@ class DesignToolRegistry {
     const tool = this.tools[String(id || '')];
     if (!tool) throw new Error('设计工具不存在');
     const executable = normalizeExecutable(tool.path);
-    if (!fs.existsSync(executable) || !fs.statSync(executable).isFile()) throw new Error('未找到多功能计算器，请在设置中选择程序文件');
+    if (!fs.existsSync(executable) || !fs.statSync(executable).isFile()) throw new Error('未找到' + tool.name + '，请在设置中选择程序文件');
     const child = this.spawnImpl(executable, [], { detached: true, stdio: 'ignore', windowsHide: false });
     if (child && typeof child.unref === 'function') child.unref();
     return { launched: true, id: tool.id, name: tool.name, path: executable };
   }
 }
 
-module.exports = { CALCULATOR_ID, DEFAULT_CALCULATOR, DesignToolRegistry, normalizeExecutable };
+module.exports = { BID_ANALYZER_ID, CALCULATOR_ID, DEFAULT_BID_ANALYZER, DEFAULT_CALCULATOR, DesignToolRegistry, normalizeExecutable };

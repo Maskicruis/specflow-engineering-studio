@@ -14,6 +14,10 @@
 
 `GET /tools/electrical` 返回[电气计算助手](ELECTRICAL_CN.md)的 HTML 页面，能力标识为 `electrical`。计算、气象与系数查询、表格和工程文件读写均在页面本地完成，无需提交工程数据。`.hnlt` 读取器只解析参数标记后的 JSON，不执行原文件脚本。
 
+## 建设场地参数速查
+
+`GET /tools/site-parameters` 返回[建设场地参数速查](SITE_PARAMETERS_CN.md)的 HTML 页面，能力标识为 `site-parameters`。查询、场地类别判别、结论生成、打印和工程 JSON 保存均在页面本地完成，不把项目位置或工程名称发送到服务器；页面引用数据已内嵌于单个 HTML 文件。
+
 ## 基础工程量与总图指标
 
 工作台页面 `/tools/foundation-quantities` 和 `/tools/site-indicators` 返回 HTML。接口清单由 `GET /api/v1/capabilities` 提供。

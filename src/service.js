@@ -603,7 +603,7 @@ class KnowledgeBaseService {
         'semantic-query-expansion', 'ambiguity-clarification',
         'engineering-project-workspace', 'project-folder-templates', 'design-completeness-checklist',
         'scheduled-specification-monitoring', 'specification-link-change-detection',
-        'foundation-quantities', 'site-indicators', 'electrical'
+        'foundation-quantities', 'site-indicators', 'electrical', 'site-parameters', 'bid-analyzer'
       ],
       retrieval: { default: 'bm25', hybrid: embeddings.isConfigured(this.settings.llm) ? 'available' : 'requires embeddingModel' },
       images: { ...IMAGE_LIMITS, formats: ['image/png', 'image/jpeg', 'image/gif', 'image/webp'], visionModel: visionModel(this.settings.llm) },
@@ -624,6 +624,7 @@ class KnowledgeBaseService {
         { method: 'POST', path: '/api/v1/foundations/report', desc: '生成基础工程量 CSV 文本' },
         { method: 'GET', path: '/tools/site-indicators', desc: '总图技术经济指标统计工具（页面本地计算）' },
         { method: 'GET', path: '/tools/electrical', desc: '电气计算助手（电缆选型与无功补偿，页面本地计算）' },
+        { method: 'GET', path: '/tools/site-parameters', desc: '建设场地参数速查（地震动参数、风雪荷载与场地类别判别，页面本地计算）' },
         { method: 'GET', path: '/api/v1/search?q=&topK=&doc=&group=', desc: '语义查询规划 + 本地检索（可按文档或分组限定）' },
         { method: 'POST', path: '/api/v1/ask', desc: '问答（结构化引用）' },
         { method: 'POST', path: '/api/v1/ask/stream', desc: '问答（SSE 流式）' },

@@ -43,7 +43,7 @@ test('能力清单：暴露 schema 与联动接口', () => {
   assert.ok(caps.features.includes('citation-jump-highlight'));
   assert.ok(caps.features.includes('general-llm-fallback'));
   assert.ok(caps.features.includes('inline-citation-links'));
-  for (const tool of ['foundation-quantities', 'site-indicators']) {
+  for (const tool of ['foundation-quantities', 'site-indicators', 'site-parameters']) {
     assert.ok(caps.features.includes(tool));
     assert.ok(caps.endpoints.some(e => e.path === '/tools/' + tool));
   }
